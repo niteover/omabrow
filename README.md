@@ -95,3 +95,5 @@ omarchy-shell dynamic-island toast "Сборка" "Готово" "󰄬" green
 Основа: [Dynamic Island for Omarchy](https://github.com/Arjun010011/omarchy-dynamic-island), автор Arjun010011, MIT. Здесь другой вид и движение, новые уведомления, лимиты, полка и радио. Эта версия тоже MIT.
 
 Шрифт [Dela Gothic One](https://fonts.google.com/specimen/Dela+Gothic+One): SIL OFL 1.1. Логотипы программ принадлежат их владельцам.
+
+Портрет Мари нарисован нейросетью (ChatGPT).

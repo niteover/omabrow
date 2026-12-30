@@ -22,4 +22,6 @@ Click opens it, middle click pauses, scrolling changes the volume. All settings 
 
 Based on [Dynamic Island for Omarchy](https://github.com/Arjun010011/omarchy-dynamic-island) by Arjun010011, MIT; this version is MIT too. Dela Gothic One: SIL OFL 1.1. App logos belong to their owners.
 
+Mari's portrait was generated with ChatGPT.
+
 [Русский](README.md)
