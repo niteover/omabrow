@@ -1,0 +1,305 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "../IslandModel.js" as Model
+
+// Next meeting from iCalendar feeds. Any calendar that can publish an .ics
+// link works (Google "secret address in iCal format", iCloud public
+// calendar, Outlook "publish calendar", Nextcloud, Fastmail) as can local
+// .ics files. Configured with "calendars": [...] in the island's settings.
+Item {
+  id: calendar
+
+  property var island: null
+  // Links written by hand into shell.json's "calendars" setting...
+  readonly property var configured: {
+    var v = island ? island.setting("calendars", []) : []
+    return Array.isArray(v) ? v.map(function(x) { return String(x) }) : (v ? [String(v)] : [])
+  }
+  // ...plus links added from the calendar view, which live in the island's
+  // own file. Writing shell.json makes the shell rebuild the whole island
+  // (closing the view mid-add), so the view never writes there.
+  property var added: []
+  // ---- holidays: the country's public holiday calendar, on by default.
+  // "auto" follows the system timezone; the calendar view can pick another
+  // country or turn it off (kept in the island's own prefs file).
+  property string detectedCountry: ""
+  property string holidayChoice: "auto"
+  readonly property string holidayCountry: {
+    var c = holidayChoice === "auto" ? String(island ? island.setting("holidays", "auto") : "auto") : holidayChoice
+    if (c === "auto") c = detectedCountry
+    return c === "off" ? "" : String(c || "").toUpperCase()
+  }
+  readonly property string holidayLink: Model.holidayUrl(holidayCountry)
+  readonly property string holidayName: { var h = Model.holidayCalendar(holidayCountry); return h ? h.name : "" }
+
+  function setHolidays(code) {
+    holidayChoice = String(code || "auto")
+    prefsFile.setText(JSON.stringify({ holidays: holidayChoice }, null, 2) + "\n")
+  }
+
+  // Timezone -> ISO country (Asia/Kolkata -> IN) via tzdata's zone.tab.
+  Process {
+    running: true
+    command: ["sh", "-c", "tz=$(timedatectl show -p Timezone --value 2>/dev/null || readlink /etc/localtime | sed 's#.*zoneinfo/##'); " +
+                          "awk -v tz=\"$tz\" '$3==tz{print $1; exit}' /usr/share/zoneinfo/zone.tab 2>/dev/null"]
+    stdout: StdioCollector { onStreamFinished: calendar.detectedCountry = String(text || "").trim() }
+  }
+
+  FileView {
+    id: prefsFile
+    path: calendar.addedDir + "/prefs.json"
+    printErrors: false
+    atomicWrites: true
+    onLoaded: {
+      try { var p = JSON.parse(text() || "{}"); if (p.holidays) calendar.holidayChoice = String(p.holidays) } catch (e) {}
+    }
+  }
+
+  readonly property var sources: {
+    var out = []
+    var all = configured.concat(added).concat(holidayLink ? [holidayLink] : [])
+    for (var i = 0; i < all.length; i++)
+      if (all[i] && out.indexOf(all[i]) === -1) out.push(all[i])
+    return out
+  }
+
+  readonly property string addedDir: Quickshell.env("HOME") + "/.config/omarchy/dynamic-island"
+  readonly property string addedPath: addedDir + "/calendars.json"
+
+  function add(link) {
+    var l = String(link || "").trim()
+    if (!l) return
+    if (sources.indexOf(l) !== -1) { justAdded = l; lastResult = null; refresh(); return }
+    justAdded = l
+    lastResult = null
+    var next = added.filter(function(x) { return x !== l })
+    next.push(l)
+    added = next
+    addedFile.setText(JSON.stringify(next, null, 2) + "\n")
+  }
+
+  function remove(link) {
+    var l = String(link || "")
+    if (justAdded === l) justAdded = ""
+    if (l === holidayLink) { setHolidays("off"); return }
+    if (added.indexOf(l) !== -1) {
+      added = added.filter(function(x) { return x !== l })
+      addedFile.setText(JSON.stringify(added, null, 2) + "\n")
+    }
+    // A hand-written one: take it out of shell.json too (this reloads the
+    // island, which is fine for a removal).
+    if (configured.indexOf(l) !== -1 && island) island.editCalendars("remove", l)
+  }
+
+  Process {
+    running: true
+    command: ["mkdir", "-p", calendar.addedDir]
+    onExited: { addedFile.reload(); prefsFile.reload() }
+  }
+
+  FileView {
+    id: addedFile
+    path: calendar.addedPath
+    printErrors: false
+    atomicWrites: true
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: {
+      try {
+        var list = JSON.parse(text() || "[]")
+        if (Array.isArray(list)) calendar.added = list.map(function(x) { return String(x) })
+      } catch (e) {}
+    }
+  }
+  readonly property int leadMinutes: island ? Math.max(1, Number(island.setting("calendarLeadMinutes", 15)) || 15) : 15
+
+  property var events: []
+  property double now: Date.now()
+  // The fetched feeds, kept so the month view can read any month on demand.
+  property string raw: ""
+  property var rawSources: []
+  property int version: 0
+
+  // Every event (all-day ones too) in one month, grouped by day, for the
+  // calendar view. Recomputed when the feeds are re-read.
+  function month(year, monthIndex) {
+    version
+    var from = new Date(year, monthIndex, 1).getTime() - 7 * 86400000
+    var to = new Date(year, monthIndex + 1, 1).getTime() + 14 * 86400000
+    return Model.eventsByDay(Model.parseIcs(raw, from, to, true))
+  }
+
+  // The next event that has not ended yet.
+  readonly property var next: {
+    for (var i = 0; i < events.length; i++)
+      if (events[i].end > now) return events[i]
+    return null
+  }
+  // Today's all-day events (festivals, holidays, birthdays) for the idle
+  // view's date line.
+  readonly property double todayStart: {
+    var d = Model.localDate(island ? island.minuteDate : Date.now())
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  }
+  readonly property var todayAllDay: {
+    var d = new Date(todayStart)
+    var end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime()
+    var list = raw ? Model.parseIcs(raw, todayStart, end, true) : []
+    return list.filter(function(e) { return e.allDay }).map(function(e) { return e.title })
+  }
+
+  // Live activity from `leadMinutes` before until 5 minutes after it starts.
+  readonly property bool soon: next !== null && next.start - now <= leadMinutes * 60000
+    && now - next.start < 5 * 60000
+  readonly property string countdown: next ? Model.untilText(next.start, now) : ""
+
+  property string announced: ""
+
+  Timer {
+    interval: 20000
+    repeat: true
+    running: calendar.events.length > 0
+    triggeredOnStart: true
+    onTriggered: {
+      calendar.now = Date.now()
+      var ev = calendar.next
+      // One heads-up as it starts.
+      if (ev && ev.start <= calendar.now && calendar.now - ev.start < 60000) {
+        var key = ev.title + "@" + ev.start
+        if (calendar.announced !== key && calendar.island) {
+          calendar.announced = key
+          calendar.island.toast({ title: ev.title || "Встреча", body: "Начинается", icon: "󰃭", color: "accent", duration: 8000 })
+        }
+      }
+    }
+  }
+
+  // source link -> "ok" or what went wrong, from the last fetch.
+  property var status: ({})
+  // A link just added from the calendar view: report how it went.
+  property string justAdded: ""
+
+  // The outcome of the last add, shown inside the calendar view (the HUD
+  // is hidden while the view is open): { ok: bool, text: string }.
+  property var lastResult: null
+  Timer { id: resultTimer; interval: 7000; onTriggered: calendar.lastResult = null }
+
+  function statusOf(link) { return status[String(link)] || "" }
+
+  Process {
+    id: fetch
+    stdout: StdioCollector { id: calendarsOut; waitForEnd: true }
+    stderr: StdioCollector { id: calendarsStatus; waitForEnd: true }
+    onExited: function(code) {
+      var current = Model.sameCalendarSources(calendar.fetchedSources, calendar.sources)
+      if (current) calendar.finishFetch(code === 0 ? calendarsOut.text : "",
+                                        code === 0 ? calendarsStatus.text : "")
+      if (!current || calendar.refetch) {
+        calendar.refetch = false
+        Qt.callLater(calendar.refresh)
+      }
+    }
+  }
+
+  function finishFetch(body, statuses) {
+    var map = Object.create(null)
+    for (var i = 0; i < fetchedSources.length; i++) map[fetchedSources[i]] = "unreachable"
+    String(statuses || "").split("\n").forEach(function(line) {
+      var m = /^(\d+) (.+)$/.exec(line)
+      if (m && fetchedSources[+m[1]] !== undefined) map[fetchedSources[+m[1]]] = m[2]
+    })
+    status = map
+    now = Date.now()
+    var transient = fetchedSources.every(function(link) {
+      return map[link] === "unreachable" || /^HTTP 5[0-9][0-9]$/.test(map[link])
+    })
+    if (!transient || !Model.sameCalendarSources(rawSources, fetchedSources)) {
+      raw = String(body || "")
+      rawSources = fetchedSources.slice()
+      var from = now - 3600000
+      events = Model.parseIcs(raw, from, from + 8 * 86400000)
+      version++
+    }
+    reportAdded()
+  }
+
+  function refresh() {
+    if (sources.length === 0) {
+      if (raw || events.length > 0) { events = []; raw = ""; version++ }
+      status = ({})
+      rawSources = []
+      return
+    }
+    if (!island) return
+    if (fetch.running) { refetch = true; return }
+    fetchedSources = sources.slice()
+    fetch.command = ["bash", island.pluginFile("sources/fetch-calendars.sh")].concat(fetchedSources)
+    fetch.running = true
+  }
+
+  property var fetchedSources: []
+  property bool refetch: false
+
+  function reportAdded() {
+    var link = justAdded
+    if (!link || !island) return
+    var st = statusOf(link)
+    if (!st) return
+    justAdded = ""
+    if (st === "ok") {
+      var count = Model.parseIcs(raw, Date.now() - 30 * 86400000, Date.now() + 60 * 86400000, true).length
+      lastResult = { ok: true, text: "Календарь добавлен, " + count + " " + Model.plural(count, "встреча", "встречи", "встреч") }
+      resultTimer.restart()
+      island.showHud({ key: "calendar", layout: "label", label: "Календарь добавлен", icon: "󰃭",
+                       valueText: String(count), color: island.greenColor, duration: 2600 })
+    } else {
+      // Google's "public address" 404s unless the calendar is public; the
+      // secret address is what people almost always want.
+      var google = link.indexOf("calendar.google.com") !== -1 && link.indexOf("/public/") !== -1 && st === "HTTP 404"
+      lastResult = { ok: false, text: google
+        ? "Google не отдал открытый адрес. Нужен «Закрытый адрес в формате iCal»."
+        : "Ссылка не открылась: " + Model.statusText(st) }
+      resultTimer.restart()
+      island.showHud({ key: "calendar", layout: "label",
+                       label: google ? "Нужен закрытый адрес iCal" : "Ссылка не открылась",
+                       icon: "󰃮", valueText: google ? "404" : Model.statusText(st), color: island.urgentColor, duration: 5000 })
+    }
+  }
+
+  onSourcesChanged: Qt.callLater(refresh)
+
+  Timer {
+    interval: 15 * 60000
+    repeat: true
+    running: calendar.sources.length > 0
+    onTriggered: calendar.refresh()
+  }
+
+  // Demo: a meeting in eight minutes.
+  function demo() {
+    var start = Date.now() + 8 * 60000
+    events = [{ title: "Созвон с Аней", start: start, end: start + 30 * 60000, allDay: false, url: "" }]
+    // A little month to look at in the calendar view.
+    function stamp(t) {
+      var d = new Date(t)
+      function p(n) { return n < 10 ? "0" + n : "" + n }
+      return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "T" + p(d.getHours()) + p(d.getMinutes()) + "00"
+    }
+    var today = new Date()
+    var d0 = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+    function at(days, h, m) { return d0.getTime() + days * 86400000 + (h * 60 + m) * 60000 }
+    raw = [
+      "BEGIN:VCALENDAR",
+      "BEGIN:VEVENT", "SUMMARY:Созвон с Аней", "DTSTART:" + stamp(start), "DTEND:" + stamp(start + 1800000),
+      "LOCATION:https://meet.google.com/abc-defg-hij", "END:VEVENT",
+      "BEGIN:VEVENT", "SUMMARY:Планёрка", "DTSTART:" + stamp(at(-20, 10, 0)), "DTEND:" + stamp(at(-20, 10, 15)),
+      "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", "END:VEVENT",
+      "BEGIN:VEVENT", "SUMMARY:Обед с Мишей", "DTSTART:" + stamp(at(1, 13, 0)), "DTEND:" + stamp(at(1, 14, 0)), "END:VEVENT",
+      "BEGIN:VEVENT", "SUMMARY:День пластинки", "DTSTART;VALUE=DATE:" + stamp(at(4, 0, 0)).substring(0, 8), "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n") + "\r\n" + raw   // keep real feeds (holidays) alongside
+    now = Date.now()
+    version++
+  }
+}
