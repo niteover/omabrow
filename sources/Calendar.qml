@@ -95,7 +95,8 @@ Item {
 
   Process {
     running: true
-    command: ["mkdir", "-p", calendar.addedDir]
+    // Only for the owner: calendars.json holds the private links.
+    command: ["sh", "-c", "mkdir -p -- \"$1\" && chmod 700 -- \"$1\"", "sh", calendar.addedDir]
     onExited: { addedFile.reload(); prefsFile.reload() }
   }
 
@@ -190,6 +191,12 @@ Item {
 
   Process {
     id: fetch
+    // A private calendar's link is a key to it, and any program can read a
+    // process's arguments: the links go through stdin, one per line.
+    onStarted: {
+      write(calendar.fetchedSources.map(function(x) { return x.replace(/[\r\n]+/g, "") + "\n" }).join(""))
+      stdinEnabled = false
+    }
     stdout: StdioCollector { id: calendarsOut; waitForEnd: true }
     stderr: StdioCollector { id: calendarsStatus; waitForEnd: true }
     onExited: function(code) {
@@ -235,7 +242,8 @@ Item {
     if (!island) return
     if (fetch.running) { refetch = true; return }
     fetchedSources = sources.slice()
-    fetch.command = ["bash", island.pluginFile("sources/fetch-calendars.sh")].concat(fetchedSources)
+    fetch.command = ["bash", island.pluginFile("sources/fetch-calendars.sh")]
+    fetch.stdinEnabled = true
     fetch.running = true
   }
 

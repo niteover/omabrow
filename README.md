@@ -173,7 +173,7 @@ Removing it leaves your own data: `~/.config/omarchy/omabrow` with photos and ca
 
 ## What leaves your computer
 
-Only requests for the calendars you add and for public holidays from Google's open calendar. Notifications and the list of chats stay on your computer.
+Only requests for the calendars you add and for public holidays from Google's open calendar. A private calendar's link is never put on a command line, where other programs could read it. Notifications and the list of chats stay on your computer.
 
 ## Goes well with
 

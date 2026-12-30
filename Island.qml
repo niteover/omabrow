@@ -1644,8 +1644,7 @@ Item {
     function activities(): string { return JSON.stringify(activitySource.list()) }
     function refreshCalendar(): string { calendarSource.refresh(); return "ok" }
     function calendar(): string { root.openCalendar(); return "ok" }
-    function addCalendar(link: string): string { root.addCalendar(link); return "ok" }
-    function removeCalendar(link: string): string { root.removeCalendar(link); return "ok" }
+    // No command takes the link itself: arguments are visible to other programs.
     function addCalendarFromClipboard(): string { root.addCalendarFromClipboard(); return "ok" }
     function state(): string {
       return JSON.stringify({
