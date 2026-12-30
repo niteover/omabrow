@@ -19,12 +19,12 @@ var sizes = {
   "media-expanded": { w: 424, h: 142, r: 26 },
   "media-expanded-video": { w: 440, h: 142, r: 26 },
   "media-expanded-live": { w: 440, h: 112, r: 26 },
-  "recording-expanded": { w: 340, h: 72, r: 26 },
-  "recording-media-expanded": { w: 404, h: 134, r: 26 },
+  "recording-expanded": { w: 424, h: 72, r: 26 },
+  "recording-media-expanded": { w: 424, h: 134, r: 26 },
   "idle-expanded": { w: 424, h: 160, r: 26 },
   "shelf-expanded": { w: 424, h: 144, r: 26 },
-  "clock-expanded": { w: 380, h: 96, r: 26 },
-  "activity-expanded": { w: 404, h: 96, r: 26 },
+  "clock-expanded": { w: 424, h: 96, r: 26 },
+  "activity-expanded": { w: 424, h: 96, r: 26 },
   "calendar-expanded": { w: 500, h: 270, r: 26 },
   // Высота вместе с бровью: врезка с глазами нарисована под неё.
   "notification":  { w: 480, h: 150, r: 26 },
@@ -83,9 +83,9 @@ var inboxRowHeight = 54
 var inboxRowGap = 6
 
 function inboxSize(count) {
-  if (count <= 0) return { w: 420, h: 64, r: 26 }
+  if (count <= 0) return { w: 424, h: 64, r: 26 }
   var rows = Math.min(4, count)
-  return { w: 420, h: 12 + rows * inboxRowHeight + (rows - 1) * inboxRowGap + 10 + 30 + 12, r: 26 }
+  return { w: 424, h: 12 + rows * inboxRowHeight + (rows - 1) * inboxRowGap + 10 + 30 + 12, r: 26 }
 }
 
 // Output picker: a header plus one row per audio output.
@@ -99,7 +99,8 @@ function outputsSize(count, apps) {
 // Насколько опустить содержимое раскрытых видов, чтобы первая
 // строка не пряталась под вырезом камеры.
 function notchTop(view, notch) {
-  if (!notch || !(notch.w > 0) || !(notch.h > 0)) return 0
+  // Выреза нет, но сверху всё равно полоса вкладок.
+  if (!notch || !(notch.w > 0) || !(notch.h > 0)) return /-expanded$/.test(view) ? 26 : 0
   if (view === "hud-label" || view === "hud-track" || view === "hud-toast") return notch.h
   if (/-expanded$/.test(view)) return Math.max(0, notch.h - 6)
   return 0

@@ -36,7 +36,7 @@ They arrive as a small pill and open on click. If the app allows it, you reply r
 
 ### Missed notifications
 
-Anything you didn't get to read waits in a list.
+Anything you didn't get to read waits in a list behind the bell. The tabs stay at hand, so you can get to the music, limits and shelf without clearing it.
 
 <img src="assets/en/inbox.webp" width="620" alt="Missed notifications">
 

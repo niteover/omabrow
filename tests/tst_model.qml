@@ -86,6 +86,13 @@ TestCase {
     compare(Model.usage({ limits: [{ percent: 0.9, resetsAt: before }] }, now).five, 0)
     verify(!Model.usage({}, now).known); verify(Model.usage({}, now).stale); verify(!Model.usage(null, now).known)
   }
+  function test_tabs_fit() {
+    // Вкладки стоят слева от камеры: у каждого раскрытого вида там должно быть место.
+    ["media", "idle", "shelf", "inbox", "clock", "activity", "recording", "recording-media", "calendar", "outputs"].forEach(function(v) {
+      verify(Model.sizeFor(v + "-expanded", { inbox: 3, outputs: 2 }, { w: 160, h: 35, r: 10 }).w >= 424, v)
+    })
+    compare(Model.viewFor({ userExpanded: true, homeOpen: true, notification: true, notificationBig: true }), "idle-expanded")
+  }
   function test_view_order() {
     var n = { notification: true }
     compare(Model.viewFor(n), "notification-peek")

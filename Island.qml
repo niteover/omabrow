@@ -782,7 +782,7 @@ Item {
 
   function peek() {
     if (notification) {
-      if (noticeOpen && !notification.critical) { notifications.retire(notification.key); return "closed" }
+      if (noticeOpen && !notification.critical && !userExpanded) { notifications.retire(notification.key); return "closed" }
       if (userExpanded) collapse()
       openNotice()
       return "ok"
@@ -948,9 +948,10 @@ Item {
   readonly property var shelf: shelfSource
   readonly property bool shelfHover: shelfDrop.containsDrag
   property bool shelfOpen: false
-  // Вкладка раскрытой брови: media | home | shelf.
+  // Вкладка раскрытой брови: media | home | shelf | inbox.
   function showTab(key) {
-    inboxOpen = outputsOpen = calendarOpen = false
+    outputsOpen = calendarOpen = calendarAdding = false
+    inboxOpen = key === "inbox"
     homeOpen = key === "home"
     shelfOpen = key === "shelf"
     openFocus = key === "media" ? "media" : ""
@@ -1361,7 +1362,7 @@ Item {
   Timer {
     id: hoverExpandTimer
     interval: 380
-    onTriggered: if (root.hovered && !root.userExpanded) root.expand()
+    onTriggered: if (root.hovered && !root.userExpanded && root.notification === null) root.expand()
   }
 
   onHoveredChanged: {
@@ -1835,8 +1836,18 @@ Item {
           Tabs {
             island: root
             z: 5
-            visible: ["media-expanded", "idle-expanded", "shelf-expanded"].indexOf(root.view) !== -1
+            visible: /-expanded$/.test(root.view)
             x: root.s(16)
+            y: root.s(Math.max(2, (Model.browHeight(root.notchSize) - 24) / 2))
+          }
+          // Справа от камеры: колокольчик, а у карточки уведомления все вкладки, слева у неё портрет.
+          Tabs {
+            readonly property bool card: (root.view === "notification" || root.view === "notification-actions") && !root.replying
+            island: root
+            z: 5
+            keys: card ? ["media", "home", "shelf"] : ["inbox"]
+            visible: card || /-expanded$/.test(root.view)
+            x: content.width - width - root.s(16)
             y: root.s(Math.max(2, (Model.browHeight(root.notchSize) - 24) / 2))
           }
           ViewSlot {
