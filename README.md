@@ -178,9 +178,9 @@ Only requests for the calendars you add and for public holidays from Google's op
 ## Goes well with
 
 - [Omapult theme](https://github.com/niteover/omarchy-omapult-theme): the same colors across the system
-- [Omaspaces](https://github.com/niteover/omaspaces): workspaces shown as app logos
+- [Omadesks](https://github.com/niteover/omadesks): workspaces shown as app logos
 - [Omapult](https://github.com/niteover/omapult): clock, apps and limits on one key
-- [Omari](https://github.com/niteover/omarchy-omari): an assistant you can talk to or text
+- [Omamari](https://github.com/niteover/omamari): an assistant you can talk to or text
 
 ## Licenses
 

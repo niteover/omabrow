@@ -178,9 +178,9 @@ omarchy plugin remove niteover.omabrow
 ## Подходит к ней
 
 - [Тема Omapult](https://github.com/niteover/omarchy-omapult-theme): те же цвета во всей системе
-- [Omaspaces](https://github.com/niteover/omaspaces): рабочие столы логотипами программ
+- [Omadesks](https://github.com/niteover/omadesks): рабочие столы логотипами программ
 - [Omapult](https://github.com/niteover/omapult): часы, программы и лимиты по одной клавише
-- [Омари](https://github.com/niteover/omarchy-omari): помощница, с которой можно говорить и переписываться
+- [Omamari](https://github.com/niteover/omamari): помощница, с которой можно говорить и переписываться
 
 ## Лицензии
 
