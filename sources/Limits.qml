@@ -25,7 +25,7 @@ Item {
   function jump(name) { Quickshell.execDetached(["bash", script("jump.sh"), name]) }
   // Хук Клода трогает файл changed при каждой смене, Кодекса видно только опросом.
   Timer { interval: 5000; repeat: true; running: true; triggeredOnStart: true; onTriggered: if (!count.running) count.running = true }
-  FileView { path: root.home + "/.local/state/pult/agents/changed"; watchChanges: true; printErrors: false; onFileChanged: { reload(); if (!count.running) count.running = true } }
+  FileView { path: root.home + "/.local/state/omapult/agents/changed"; watchChanges: true; printErrors: false; onFileChanged: { reload(); if (!count.running) count.running = true } }
   Process {
     id: count
     command: ["bash", root.script("chats.sh")]
