@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
 import "IslandModel.js" as Model
+import "words.js" as W
 
 // The island's notification daemon.
 //
@@ -25,7 +26,7 @@ Item {
   property bool active: false
 
   readonly property string home: Quickshell.env("HOME")
-  readonly property string stateDir: home + "/.local/state/omarchy/dynamic-island"
+  readonly property string stateDir: home + "/.local/state/omarchy/omabrow"
   readonly property string settingsPath: home + "/.local/state/omarchy/notifications.json"
   readonly property string inboxPath: stateDir + "/inbox.json"
   readonly property int inboxLimit: 50
@@ -125,7 +126,7 @@ Item {
         var a = n.actions[i]
         if (a && a.identifier !== "default" && a.identifier !== "inline-reply" && a.text) actions.push({ id: a.identifier, text: a.text })
       }
-      if (n.hasInlineReply) actions.push({ id: "inline-reply", text: "Ответить" })
+      if (n.hasInlineReply) actions.push({ id: "inline-reply", text: W.t("reply") })
     } catch (e) {}
     return {
       key: serial,
@@ -395,7 +396,7 @@ Item {
       key: "dnd",
       layout: "mini",
       icon: doNotDisturb ? "󰂛" : "󰂚",
-      valueText: doNotDisturb ? "тихо" : "вкл",
+      valueText: doNotDisturb ? W.t("quiet") : W.t("on"),
       color: "",
       duration: 1800
     })

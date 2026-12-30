@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // История: всё, что не открыли. Щелчок открывает программу, крестик убирает.
 Item {
@@ -18,7 +19,7 @@ Item {
     onTriggered: view.now = Date.now()
   }
 
-  Label { island: view.island; visible: view.items.length === 0; anchors.centerIn: parent; text: "Новых уведомлений нет"; color: island.fgDim }
+  Label { island: view.island; visible: view.items.length === 0; anchors.centerIn: parent; text: W.t("noNew"); color: island.fgDim }
 
   ListView {
     visible: view.items.length > 0
@@ -75,7 +76,7 @@ Item {
       Label { id: when; island: view.island; anchors.right: close.left; anchors.rightMargin: island.s(5); anchors.verticalCenter: parent.verticalCenter
         // Свежее и так свежее: время только у старых.
         readonly property string age: Model.ago(row.modelData.time, view.now)
-        text: age === "сейчас" ? "" : age; size: 12; color: row.lit ? "#ffffff" : island.fgDim }
+        text: age === W.t("now") ? "" : age; size: 12; color: row.lit ? "#ffffff" : island.fgDim }
       Rectangle {
         id: close
         anchors.right: parent.right
@@ -102,7 +103,7 @@ Item {
     width: word.implicitWidth + island.s(30)
     radius: 8
     color: clearMouse.containsMouse ? island.cobalt : island.plate
-    Label { id: word; island: view.island; anchors.centerIn: parent; text: "Очистить"; size: 13; color: island.fg }
+    Label { id: word; island: view.island; anchors.centerIn: parent; text: W.t("clear"); size: 13; color: island.fg }
     MouseArea { id: clearMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
       onClicked: island.notificationClearAll() }
   }

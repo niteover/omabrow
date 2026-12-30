@@ -1,0 +1,153 @@
+.pragma library
+.import qs.Commons as C
+
+// Every word of the interface. The language is the one chosen in Omarchy; a missing one falls back to English.
+// To add a language, add its code to each line, for example "it": "Oggi".
+var words = {
+  "linkNone": {"ru": "Ссылка не скопирована", "en": "No link copied", "de": "Kein Link kopiert", "es": "No hay enlace copiado", "fr": "Aucun lien copié", "pt-BR": "Nenhum link copiado", "zh-CN": "没有复制链接", "ja": "リンクがコピーされていません"},
+  "quiet": {"ru": "тихо", "en": "silent", "de": "stumm", "es": "silencio", "fr": "silencieux", "pt-BR": "silencioso", "zh-CN": "勿扰", "ja": "消音"},
+  "on": {"ru": "вкл", "en": "on", "de": "an", "es": "activo", "fr": "activé", "pt-BR": "ligado", "zh-CN": "开", "ja": "オン"},
+  "spaceOn": {"ru": "Место под остров занято", "en": "Space kept for the notch", "de": "Platz für die Notch reserviert", "es": "Espacio reservado para el notch", "fr": "Espace réservé à l'encoche", "pt-BR": "Espaço reservado para o notch", "zh-CN": "已为刘海预留空间", "ja": "ノッチ用の余白あり"},
+  "spaceOff": {"ru": "Окна до самого верха", "en": "Windows reach the top", "de": "Fenster bis ganz oben", "es": "Ventanas hasta arriba", "fr": "Fenêtres jusqu'en haut", "pt-BR": "Janelas até o topo", "zh-CN": "窗口延伸到顶部", "ja": "ウィンドウを上端まで表示"},
+  "demoVideo": {"ru": "Как устроен проигрыватель виниловых пластинок и почему он до сих пор жив - YouTube", "en": "How a record player works and why it is still around - YouTube", "de": "Wie ein Plattenspieler funktioniert und warum es ihn noch gibt - YouTube", "es": "Cómo funciona un tocadiscos y por qué sigue vivo - YouTube", "fr": "Comment marche une platine vinyle et pourquoi elle est toujours là - YouTube", "pt-BR": "Como funciona um toca-discos e por que ele ainda existe - YouTube", "zh-CN": "黑胶唱机的原理，以及它为何仍未消失 - YouTube", "ja": "レコードプレーヤーの仕組みと今も愛される理由 - YouTube"},
+  "demoChannel": {"ru": "Техника и люди", "en": "Machines and People", "de": "Technik und Menschen", "es": "Máquinas y personas", "fr": "Machines et gens", "pt-BR": "Máquinas e pessoas", "zh-CN": "机器与人", "ja": "機械と人"},
+  "demoName": {"ru": "Аня", "en": "Anna", "de": "Anna", "es": "Ana", "fr": "Anna", "pt-BR": "Ana", "zh-CN": "安娜", "ja": "アンナ"},
+  "demoMessage": {"ru": "Ты вечером дома? Пластинку привезу, ту самую.", "en": "Home tonight? I'll bring that record, the one you wanted.", "de": "Bist du heute Abend da? Ich bringe die Platte mit.", "es": "¿Estás en casa esta noche? Te llevo aquel disco.", "fr": "Tu es là ce soir ? J'apporte le fameux disque.", "pt-BR": "Vai estar em casa à noite? Levo aquele disco.", "zh-CN": "今晚在家吗？我把那张唱片带过去。", "ja": "今夜は家にいる？例のレコードを持っていくね。"},
+  "demoMessage1": {"ru": "Ты вечером дома?", "en": "Home tonight?", "de": "Bist du heute Abend da?", "es": "¿Estás en casa esta noche?", "fr": "Tu es là ce soir ?", "pt-BR": "Vai estar em casa à noite?", "zh-CN": "今晚在家吗？", "ja": "今夜は家にいる？"},
+  "demoMessage2": {"ru": "Пластинку привезу, ту самую.", "en": "I'll bring that record.", "de": "Ich bringe die Platte mit.", "es": "Te llevo aquel disco.", "fr": "J'apporte le fameux disque.", "pt-BR": "Levo aquele disco.", "zh-CN": "我把那张唱片带过去。", "ja": "例のレコードを持っていくね。"},
+  "demoHello": {"ru": "Привет!", "en": "Hi!", "de": "Hallo!", "es": "¡Hola!", "fr": "Salut !", "pt-BR": "Oi!", "zh-CN": "你好！", "ja": "やあ！"},
+  "reply": {"ru": "Ответить", "en": "Reply", "de": "Antworten", "es": "Responder", "fr": "Répondre", "pt-BR": "Responder", "zh-CN": "回复", "ja": "返信"},
+  "read": {"ru": "Прочитано", "en": "Mark as read", "de": "Gelesen", "es": "Marcar leído", "fr": "Marquer comme lu", "pt-BR": "Marcar como lida", "zh-CN": "标为已读", "ja": "既読にする"},
+  "open": {"ru": "Открыть", "en": "Open", "de": "Öffnen", "es": "Abrir", "fr": "Ouvrir", "pt-BR": "Abrir", "zh-CN": "打开", "ja": "開く"},
+  "demoDisk": {"ru": "Диск почти полон", "en": "Disk almost full", "de": "Festplatte fast voll", "es": "Disco casi lleno", "fr": "Disque presque plein", "pt-BR": "Disco quase cheio", "zh-CN": "磁盘空间不足", "ja": "ディスクの空きがわずか"},
+  "demoDiskBody": {"ru": "Осталось 2 ГБ. Система может перестать сохранять файлы.", "en": "2 GB left. The system may stop saving files.", "de": "Noch 2 GB frei. Dateien lassen sich vielleicht bald nicht mehr speichern.", "es": "Quedan 2 GB. Quizá no se puedan guardar archivos.", "fr": "Il reste 2 Go. Les fichiers risquent de ne plus être enregistrés.", "pt-BR": "Restam 2 GB. O sistema pode parar de salvar arquivos.", "zh-CN": "仅剩 2 GB，系统可能无法保存文件。", "ja": "残り2GB。ファイルを保存できなくなる可能性があります。"},
+  "demoDone": {"ru": "Готово", "en": "Done", "de": "Fertig", "es": "Listo", "fr": "Terminé", "pt-BR": "Pronto", "zh-CN": "完成", "ja": "完了"},
+  "demoDoneBody": {"ru": "Остров переделан, проверь вид", "en": "The page is ready, take a look", "de": "Die Seite ist fertig, schau mal", "es": "La página está lista, échale un vistazo", "fr": "La page est prête, jette un œil", "pt-BR": "A página está pronta, dê uma olhada", "zh-CN": "页面做好了，看一下吧", "ja": "ページができました。確認してください"},
+  "demoUpdate": {"ru": "Есть обновление", "en": "Update available", "de": "Update verfügbar", "es": "Actualización disponible", "fr": "Mise à jour disponible", "pt-BR": "Atualização disponível", "zh-CN": "有可用更新", "ja": "アップデートがあります"},
+  "demoUpdateBody": {"ru": "Можно поставить вечером", "en": "It can wait until tonight", "de": "Das kann bis heute Abend warten", "es": "Puede esperar a la noche", "fr": "Ça peut attendre ce soir", "pt-BR": "Pode esperar até a noite", "zh-CN": "可以今晚再装", "ja": "今夜でも大丈夫です"},
+  "demoTea": {"ru": "Чай", "en": "Tea", "de": "Tee", "es": "Té", "fr": "Thé", "pt-BR": "Chá", "zh-CN": "泡茶", "ja": "お茶"},
+  "demoBuild": {"ru": "Сборка острова", "en": "Building the site", "de": "Website wird gebaut", "es": "Compilando el sitio", "fr": "Construction du site", "pt-BR": "Compilando o site", "zh-CN": "正在构建网站", "ja": "サイトをビルド中"},
+  "demoBuildBody": {"ru": "14 видов из 22", "en": "14 of 22 pages", "de": "14 von 22 Seiten", "es": "14 de 22 páginas", "fr": "14 pages sur 22", "pt-BR": "14 de 22 páginas", "zh-CN": "14 / 22 页", "ja": "22ページ中14"},
+  "offline": {"ru": "нет связи", "en": "no connection", "de": "keine Verbindung", "es": "sin conexión", "fr": "pas de connexion", "pt-BR": "sem conexão", "zh-CN": "无法连接", "ja": "接続なし"},
+  "noFile": {"ru": "файла нет", "en": "file not found", "de": "Datei fehlt", "es": "no existe el archivo", "fr": "fichier introuvable", "pt-BR": "arquivo não encontrado", "zh-CN": "找不到文件", "ja": "ファイルなし"},
+  "tooBig": {"ru": "слишком большой", "en": "too large", "de": "zu groß", "es": "demasiado grande", "fr": "trop volumineux", "pt-BR": "grande demais", "zh-CN": "文件过大", "ja": "大きすぎます"},
+  "notCalendar": {"ru": "это не календарь", "en": "not a calendar", "de": "kein Kalender", "es": "no es un calendario", "fr": "pas un calendrier", "pt-BR": "não é um calendário", "zh-CN": "不是日历", "ja": "カレンダーではありません"},
+  "httpError": {"ru": "ошибка $1", "en": "error $1", "de": "Fehler $1", "es": "error $1", "fr": "erreur $1", "pt-BR": "erro $1", "zh-CN": "错误 $1", "ja": "エラー $1"},
+  "IN": {"ru": "Индия", "en": "India", "de": "Indien", "es": "India", "fr": "Inde", "pt-BR": "Índia", "zh-CN": "印度", "ja": "インド"},
+  "US": {"ru": "США", "en": "United States", "de": "USA", "es": "Estados Unidos", "fr": "États-Unis", "pt-BR": "Estados Unidos", "zh-CN": "美国", "ja": "アメリカ"},
+  "GB": {"ru": "Великобритания", "en": "United Kingdom", "de": "Großbritannien", "es": "Reino Unido", "fr": "Royaume-Uni", "pt-BR": "Reino Unido", "zh-CN": "英国", "ja": "イギリス"},
+  "CA": {"ru": "Канада", "en": "Canada", "de": "Kanada", "es": "Canadá", "fr": "Canada", "pt-BR": "Canadá", "zh-CN": "加拿大", "ja": "カナダ"},
+  "AU": {"ru": "Австралия", "en": "Australia", "de": "Australien", "es": "Australia", "fr": "Australie", "pt-BR": "Austrália", "zh-CN": "澳大利亚", "ja": "オーストラリア"},
+  "NZ": {"ru": "Новая Зеландия", "en": "New Zealand", "de": "Neuseeland", "es": "Nueva Zelanda", "fr": "Nouvelle-Zélande", "pt-BR": "Nova Zelândia", "zh-CN": "新西兰", "ja": "ニュージーランド"},
+  "IE": {"ru": "Ирландия", "en": "Ireland", "de": "Irland", "es": "Irlanda", "fr": "Irlande", "pt-BR": "Irlanda", "zh-CN": "爱尔兰", "ja": "アイルランド"},
+  "DE": {"ru": "Германия", "en": "Germany", "de": "Deutschland", "es": "Alemania", "fr": "Allemagne", "pt-BR": "Alemanha", "zh-CN": "德国", "ja": "ドイツ"},
+  "FR": {"ru": "Франция", "en": "France", "de": "Frankreich", "es": "Francia", "fr": "France", "pt-BR": "França", "zh-CN": "法国", "ja": "フランス"},
+  "ES": {"ru": "Испания", "en": "Spain", "de": "Spanien", "es": "España", "fr": "Espagne", "pt-BR": "Espanha", "zh-CN": "西班牙", "ja": "スペイン"},
+  "IT": {"ru": "Италия", "en": "Italy", "de": "Italien", "es": "Italia", "fr": "Italie", "pt-BR": "Itália", "zh-CN": "意大利", "ja": "イタリア"},
+  "NL": {"ru": "Нидерланды", "en": "Netherlands", "de": "Niederlande", "es": "Países Bajos", "fr": "Pays-Bas", "pt-BR": "Países Baixos", "zh-CN": "荷兰", "ja": "オランダ"},
+  "JP": {"ru": "Япония", "en": "Japan", "de": "Japan", "es": "Japón", "fr": "Japon", "pt-BR": "Japão", "zh-CN": "日本", "ja": "日本"},
+  "KR": {"ru": "Южная Корея", "en": "South Korea", "de": "Südkorea", "es": "Corea del Sur", "fr": "Corée du Sud", "pt-BR": "Coreia do Sul", "zh-CN": "韩国", "ja": "韓国"},
+  "SG": {"ru": "Сингапур", "en": "Singapore", "de": "Singapur", "es": "Singapur", "fr": "Singapour", "pt-BR": "Singapura", "zh-CN": "新加坡", "ja": "シンガポール"},
+  "MY": {"ru": "Малайзия", "en": "Malaysia", "de": "Malaysia", "es": "Malasia", "fr": "Malaisie", "pt-BR": "Malásia", "zh-CN": "马来西亚", "ja": "マレーシア"},
+  "ID": {"ru": "Индонезия", "en": "Indonesia", "de": "Indonesien", "es": "Indonesia", "fr": "Indonésie", "pt-BR": "Indonésia", "zh-CN": "印度尼西亚", "ja": "インドネシア"},
+  "PH": {"ru": "Филиппины", "en": "Philippines", "de": "Philippinen", "es": "Filipinas", "fr": "Philippines", "pt-BR": "Filipinas", "zh-CN": "菲律宾", "ja": "フィリピン"},
+  "AE": {"ru": "ОАЭ", "en": "United Arab Emirates", "de": "VAE", "es": "Emiratos Árabes Unidos", "fr": "Émirats arabes unis", "pt-BR": "Emirados Árabes Unidos", "zh-CN": "阿联酋", "ja": "アラブ首長国連邦"},
+  "PK": {"ru": "Пакистан", "en": "Pakistan", "de": "Pakistan", "es": "Pakistán", "fr": "Pakistan", "pt-BR": "Paquistão", "zh-CN": "巴基斯坦", "ja": "パキスタン"},
+  "BD": {"ru": "Бангладеш", "en": "Bangladesh", "de": "Bangladesch", "es": "Bangladés", "fr": "Bangladesh", "pt-BR": "Bangladesh", "zh-CN": "孟加拉国", "ja": "バングラデシュ"},
+  "LK": {"ru": "Шри-Ланка", "en": "Sri Lanka", "de": "Sri Lanka", "es": "Sri Lanka", "fr": "Sri Lanka", "pt-BR": "Sri Lanka", "zh-CN": "斯里兰卡", "ja": "スリランカ"},
+  "BR": {"ru": "Бразилия", "en": "Brazil", "de": "Brasilien", "es": "Brasil", "fr": "Brésil", "pt-BR": "Brasil", "zh-CN": "巴西", "ja": "ブラジル"},
+  "MX": {"ru": "Мексика", "en": "Mexico", "de": "Mexiko", "es": "México", "fr": "Mexique", "pt-BR": "México", "zh-CN": "墨西哥", "ja": "メキシコ"},
+  "now": {"ru": "сейчас", "en": "now", "de": "jetzt", "es": "ahora", "fr": "maintenant", "pt-BR": "agora", "zh-CN": "现在", "ja": "今"},
+  "min": {"ru": "%1 мин", "en": "%1 min", "de": "%1 Min.", "es": "%1 min", "fr": "%1 min", "pt-BR": "%1 min", "zh-CN": "%1 分钟", "ja": "%1分"},
+  "hour": {"ru": "%1 ч", "en": "%1 h", "de": "%1 Std.", "es": "%1 h", "fr": "%1 h", "pt-BR": "%1 h", "zh-CN": "%1 小时", "ja": "%1時間"},
+  "day": {"ru": "%1 д", "en": "%1 d", "de": "%1 T.", "es": "%1 d", "fr": "%1 j", "pt-BR": "%1 d", "zh-CN": "%1 天", "ja": "%1日"},
+  "hourMin": {"ru": "%1 ч %2 мин", "en": "%1 h %2 min", "de": "%1 Std. %2 Min.", "es": "%1 h %2 min", "fr": "%1 h %2 min", "pt-BR": "%1 h %2 min", "zh-CN": "%1 小时 %2 分", "ja": "%1時間%2分"},
+  "dayHour": {"ru": "%1 д %2 ч", "en": "%1d %2h", "de": "%1 T. %2 Std.", "es": "%1 d %2 h", "fr": "%1 j %2 h", "pt-BR": "%1 d %2 h", "zh-CN": "%1天%2小时", "ja": "%1日%2時間"},
+  "hourM": {"ru": "%1 ч %2 м", "en": "%1h %2m", "de": "%1 h %2 m", "es": "%1 h %2 m", "fr": "%1 h %2 m", "pt-BR": "%1 h %2 m", "zh-CN": "%1时%2分", "ja": "%1時間%2分"},
+  "m": {"ru": "%1 м", "en": "%1m", "de": "%1 m", "es": "%1 m", "fr": "%1 m", "pt-BR": "%1 m", "zh-CN": "%1分", "ja": "%1分"},
+  "shortM": {"ru": "%1м", "en": "%1m", "de": "%1m", "es": "%1m", "fr": "%1m", "pt-BR": "%1m", "zh-CN": "%1分", "ja": "%1分"},
+  "shortH": {"ru": "%1ч", "en": "%1h", "de": "%1h", "es": "%1h", "fr": "%1h", "pt-BR": "%1h", "zh-CN": "%1时", "ja": "%1時"},
+  "shortGb": {"ru": "%1Г", "en": "%1G", "de": "%1G", "es": "%1G", "fr": "%1G", "pt-BR": "%1G", "zh-CN": "%1G", "ja": "%1G"},
+  "shortMb": {"ru": "%1М", "en": "%1M", "de": "%1M", "es": "%1M", "fr": "%1M", "pt-BR": "%1M", "zh-CN": "%1M", "ja": "%1M"},
+  "gb": {"ru": "%1 ГБ", "en": "%1 GB", "de": "%1 GB", "es": "%1 GB", "fr": "%1 Go", "pt-BR": "%1 GB", "zh-CN": "%1 GB", "ja": "%1 GB"},
+  "mb": {"ru": "%1 МБ", "en": "%1 MB", "de": "%1 MB", "es": "%1 MB", "fr": "%1 Mo", "pt-BR": "%1 MB", "zh-CN": "%1 MB", "ja": "%1 MB"},
+  "likeHead": {"ru": "---\ntags: [музыка, радио]\n---\n\n# Любимое с радио\n\nПопадает сюда по сердечку в брови.\n\n", "en": "---\ntags: [music, radio]\n---\n\n# Radio favorites\n\nSongs you gave a heart.\n\n", "de": "---\ntags: [music, radio]\n---\n\n# Radio-Favoriten\n\nSongs, die ein Herz bekommen haben.\n\n", "es": "---\ntags: [music, radio]\n---\n\n# Favoritas de la radio\n\nCanciones marcadas con un corazón.\n\n", "fr": "---\ntags: [music, radio]\n---\n\n# Coups de cœur radio\n\nLes titres marqués d'un cœur.\n\n", "pt-BR": "---\ntags: [music, radio]\n---\n\n# Favoritas do rádio\n\nMúsicas marcadas com um coração.\n\n", "zh-CN": "---\ntags: [music, radio]\n---\n\n# 电台收藏\n\n点过红心的歌曲。\n\n", "ja": "---\ntags: [music, radio]\n---\n\n# ラジオのお気に入り\n\nハートを付けた曲。\n\n"},
+  "meeting": {"ru": "Встреча", "en": "Meeting", "de": "Termin", "es": "Reunión", "fr": "Réunion", "pt-BR": "Reunião", "zh-CN": "会议", "ja": "予定"},
+  "starting": {"ru": "Начинается", "en": "Starting now", "de": "Beginnt jetzt", "es": "Empieza ahora", "fr": "Ça commence", "pt-BR": "Começando agora", "zh-CN": "现在开始", "ja": "まもなく開始"},
+  "calAddedN": {"ru": "Календарь добавлен, встреч: %1", "en": "Calendar added, events: %1", "de": "Kalender hinzugefügt, Termine: %1", "es": "Calendario añadido, eventos: %1", "fr": "Calendrier ajouté, événements : %1", "pt-BR": "Calendário adicionado, eventos: %1", "zh-CN": "已添加日历，日程：%1", "ja": "カレンダーを追加しました（予定: %1）"},
+  "calAdded": {"ru": "Календарь добавлен", "en": "Calendar added", "de": "Kalender hinzugefügt", "es": "Calendario añadido", "fr": "Calendrier ajouté", "pt-BR": "Calendário adicionado", "zh-CN": "已添加日历", "ja": "カレンダーを追加しました"},
+  "googleSecret": {"ru": "Google не отдал открытый адрес. Нужен «Закрытый адрес в формате iCal».", "en": "Google refused the public address. Use the \"Secret address in iCal format\".", "de": "Google hat die öffentliche Adresse abgelehnt. Nimm die „Privatadresse im iCal-Format“.", "es": "Google rechazó la dirección pública. Usa la «Dirección secreta en formato iCal».", "fr": "Google a refusé l'adresse publique. Utilise l'« Adresse secrète au format iCal ».", "pt-BR": "O Google recusou o endereço público. Use o \"Endereço secreto no formato iCal\".", "zh-CN": "Google 拒绝了公开地址，请使用“iCal 格式的私密地址”。", "ja": "公開URLは拒否されました。「iCal形式の非公開URL」を使ってください。"},
+  "linkFailedWhy": {"ru": "Ссылка не открылась: %1", "en": "The link didn't open: %1", "de": "Link ließ sich nicht öffnen: %1", "es": "El enlace no se abrió: %1", "fr": "Le lien ne s'est pas ouvert : %1", "pt-BR": "O link não abriu: %1", "zh-CN": "链接打不开：%1", "ja": "リンクを開けません: %1"},
+  "linkFailed": {"ru": "Ссылка не открылась", "en": "The link didn't open", "de": "Link ließ sich nicht öffnen", "es": "El enlace no se abrió", "fr": "Le lien ne s'est pas ouvert", "pt-BR": "O link não abriu", "zh-CN": "链接打不开", "ja": "リンクを開けません"},
+  "needSecret": {"ru": "Нужен закрытый адрес iCal", "en": "Use the secret iCal address", "de": "Private iCal-Adresse nötig", "es": "Usa la dirección secreta iCal", "fr": "Adresse iCal secrète requise", "pt-BR": "Use o endereço iCal secreto", "zh-CN": "需要 iCal 私密地址", "ja": "非公開のiCal URLが必要です"},
+  "demoCall": {"ru": "Созвон с Аней", "en": "Call with Anna", "de": "Anruf mit Anna", "es": "Llamada con Ana", "fr": "Appel avec Anna", "pt-BR": "Chamada com Ana", "zh-CN": "与安娜通话", "ja": "アンナと通話"},
+  "demoStandup": {"ru": "Планёрка", "en": "Stand-up", "de": "Stand-up", "es": "Reunión diaria", "fr": "Point d'équipe", "pt-BR": "Reunião diária", "zh-CN": "晨会", "ja": "朝会"},
+  "demoLunch": {"ru": "Обед с Мишей", "en": "Lunch with Max", "de": "Mittagessen mit Max", "es": "Comida con Max", "fr": "Déjeuner avec Max", "pt-BR": "Almoço com Max", "zh-CN": "与马克斯午餐", "ja": "マックスとランチ"},
+  "demoRecordDay": {"ru": "День пластинки", "en": "Record Store Day", "de": "Tag der Schallplatte", "es": "Día del disco", "fr": "Fête du disque", "pt-BR": "Dia do disco", "zh-CN": "唱片日", "ja": "レコードの日"},
+  "downloads": {"ru": "Качаются файлы: %1", "en": "Downloading files: %1", "de": "Dateien werden geladen: %1", "es": "Descargando archivos: %1", "fr": "Téléchargement de fichiers : %1", "pt-BR": "Baixando arquivos: %1", "zh-CN": "正在下载文件：%1", "ja": "ファイルをダウンロード中: %1"},
+  "download": {"ru": "Качается файл", "en": "Downloading a file", "de": "Datei wird geladen", "es": "Descargando un archivo", "fr": "Téléchargement d'un fichier", "pt-BR": "Baixando um arquivo", "zh-CN": "正在下载文件", "ja": "ファイルをダウンロード中"},
+  "already": {"ru": "Уже %1", "en": "%1 so far", "de": "Bisher %1", "es": "%1 hasta ahora", "fr": "Déjà %1", "pt-BR": "%1 até agora", "zh-CN": "已下载 %1", "ja": "%1まで完了"},
+  "downloaded": {"ru": "Скачано", "en": "Downloaded", "de": "Heruntergeladen", "es": "Descargado", "fr": "Téléchargé", "pt-BR": "Baixado", "zh-CN": "下载完成", "ja": "ダウンロード完了"},
+  "timer": {"ru": "Таймер", "en": "Timer", "de": "Timer", "es": "Temporizador", "fr": "Minuteur", "pt-BR": "Timer", "zh-CN": "计时器", "ja": "タイマー"},
+  "timeUp": {"ru": "Время вышло", "en": "Time's up", "de": "Die Zeit ist um", "es": "Se acabó el tiempo", "fr": "C'est l'heure", "pt-BR": "Acabou o tempo", "zh-CN": "时间到", "ja": "時間です"},
+  "btDevice": {"ru": "Bluetooth-устройство", "en": "Bluetooth device", "de": "Bluetooth-Gerät", "es": "Dispositivo Bluetooth", "fr": "Appareil Bluetooth", "pt-BR": "Dispositivo Bluetooth", "zh-CN": "蓝牙设备", "ja": "Bluetoothデバイス"},
+  "disconnected": {"ru": "отключено", "en": "disconnected", "de": "getrennt", "es": "desconectado", "fr": "déconnecté", "pt-BR": "desconectado", "zh-CN": "已断开", "ja": "切断"},
+  "connected": {"ru": "подключено", "en": "connected", "de": "verbunden", "es": "conectado", "fr": "connecté", "pt-BR": "conectado", "zh-CN": "已连接", "ja": "接続済み"},
+  "radioLost": {"ru": "Связь пропала, подключаюсь снова", "en": "Connection lost, trying again", "de": "Verbindung weg, neuer Versuch", "es": "Sin conexión, reintentando", "fr": "Connexion perdue, nouvel essai", "pt-BR": "Conexão perdida, tentando de novo", "zh-CN": "连接中断，正在重试", "ja": "接続が切れました。再接続中"},
+  "radioDead": {"ru": "Станция не отвечает", "en": "The station isn't responding", "de": "Der Sender antwortet nicht", "es": "La emisora no responde", "fr": "La station ne répond pas", "pt-BR": "A estação não responde", "zh-CN": "电台没有响应", "ja": "放送局が応答しません"},
+  "radioWait": {"ru": "Подключаюсь…", "en": "Connecting…", "de": "Verbinden…", "es": "Conectando…", "fr": "Connexion…", "pt-BR": "Conectando…", "zh-CN": "正在连接…", "ja": "接続中…"},
+  "allDay": {"ru": "Весь день", "en": "All day", "de": "Ganztägig", "es": "Todo el día", "fr": "Toute la journée", "pt-BR": "O dia todo", "zh-CN": "全天", "ja": "終日"},
+  "going": {"ru": "Идёт · %1", "en": "Now · %1", "de": "Läuft · %1", "es": "Ahora · %1", "fr": "En cours · %1", "pt-BR": "Agora · %1", "zh-CN": "进行中 · %1", "ja": "進行中 · %1"},
+  "nextUp": {"ru": "Ближайшая · %1", "en": "Next · %1", "de": "Gleich · %1", "es": "Próxima · %1", "fr": "À suivre · %1", "pt-BR": "Próxima · %1", "zh-CN": "接下来 · %1", "ja": "次 · %1"},
+  "calendars": {"ru": "Календари", "en": "Calendars", "de": "Kalender", "es": "Calendarios", "fr": "Calendriers", "pt-BR": "Calendários", "zh-CN": "日历", "ja": "カレンダー"},
+  "today": {"ru": "Сегодня", "en": "Today", "de": "Heute", "es": "Hoy", "fr": "Aujourd'hui", "pt-BR": "Hoje", "zh-CN": "今天", "ja": "今日"},
+  "busy": {"ru": "Занято", "en": "Busy", "de": "Belegt", "es": "Ocupado", "fr": "Occupé", "pt-BR": "Ocupado", "zh-CN": "忙碌", "ja": "予定あり"},
+  "noneToday": {"ru": "Сегодня встреч нет", "en": "Nothing today", "de": "Heute keine Termine", "es": "Hoy no hay nada", "fr": "Rien aujourd'hui", "pt-BR": "Nada hoje", "zh-CN": "今天没有日程", "ja": "今日の予定はありません"},
+  "noneDay": {"ru": "Встреч нет", "en": "No events", "de": "Keine Termine", "es": "Sin eventos", "fr": "Aucun événement", "pt-BR": "Sem eventos", "zh-CN": "没有日程", "ja": "予定はありません"},
+  "noCalendars": {"ru": "Нет календарей", "en": "No calendars", "de": "Keine Kalender", "es": "Sin calendarios", "fr": "Aucun calendrier", "pt-BR": "Sem calendários", "zh-CN": "没有日历", "ja": "カレンダーがありません"},
+  "noHolidays": {"ru": "Без праздников", "en": "No holidays", "de": "Keine Feiertage", "es": "Sin festivos", "fr": "Sans jours fériés", "pt-BR": "Sem feriados", "zh-CN": "不显示节假日", "ja": "祝日なし"},
+  "here": {"ru": "(здесь)", "en": "(here)", "de": "(hier)", "es": "(aquí)", "fr": "(ici)", "pt-BR": "(aqui)", "zh-CN": "（当前）", "ja": "（現在地）"},
+  "paste": {"ru": "Вставить", "en": "Paste", "de": "Einfügen", "es": "Pegar", "fr": "Coller", "pt-BR": "Colar", "zh-CN": "粘贴", "ja": "貼り付け"},
+  "icalLink": {"ru": "Ссылка iCal", "en": "iCal link", "de": "iCal-Link", "es": "Enlace iCal", "fr": "Lien iCal", "pt-BR": "Link iCal", "zh-CN": "iCal 链接", "ja": "iCalリンク"},
+  "holidays": {"ru": "Праздники: %1", "en": "Holidays: %1", "de": "Feiertage: %1", "es": "Festivos: %1", "fr": "Jours fériés : %1", "pt-BR": "Feriados: %1", "zh-CN": "节假日：%1", "ja": "祝日: %1"},
+  "holidaysOff": {"ru": "выключены", "en": "off", "de": "aus", "es": "no", "fr": "désactivés", "pt-BR": "desligados", "zh-CN": "关闭", "ja": "オフ"},
+  "h5": {"ru": "5 ч", "en": "5 h", "de": "5 h", "es": "5 h", "fr": "5 h", "pt-BR": "5 h", "zh-CN": "5时", "ja": "5h"},
+  "week": {"ru": "нед", "en": "wk", "de": "Wo.", "es": "sem", "fr": "sem", "pt-BR": "sem", "zh-CN": "周", "ja": "週"},
+  "noNew": {"ru": "Новых уведомлений нет", "en": "No new notifications", "de": "Keine neuen Mitteilungen", "es": "No hay notificaciones nuevas", "fr": "Aucune nouvelle notification", "pt-BR": "Nenhuma notificação nova", "zh-CN": "没有新通知", "ja": "新しい通知はありません"},
+  "clear": {"ru": "Очистить", "en": "Clear all", "de": "Alle löschen", "es": "Borrar todo", "fr": "Tout effacer", "pt-BR": "Limpar tudo", "zh-CN": "全部清除", "ja": "すべて消去"},
+  "silence": {"ru": "Тишина", "en": "Nothing playing", "de": "Stille", "es": "Silencio", "fr": "Silence", "pt-BR": "Silêncio", "zh-CN": "未在播放", "ja": "再生なし"},
+  "earlier": {"ru": "До этого играло", "en": "Played before", "de": "Davor lief", "es": "Sonó antes", "fr": "Joué avant", "pt-BR": "Tocou antes", "zh-CN": "之前播放", "ja": "前に流れた曲"},
+  "answer": {"ru": "Ответ…", "en": "Reply…", "de": "Antwort…", "es": "Respuesta…", "fr": "Réponse…", "pt-BR": "Resposta…", "zh-CN": "回复…", "ja": "返信…"},
+  "playOn": {"ru": "Куда играть", "en": "Play on", "de": "Wiedergabe auf", "es": "Reproducir en", "fr": "Écouter sur", "pt-BR": "Tocar em", "zh-CN": "播放设备", "ja": "出力先"},
+  "stopRec": {"ru": "Стоп", "en": "Stop", "de": "Stopp", "es": "Parar", "fr": "Arrêter", "pt-BR": "Parar", "zh-CN": "停止", "ja": "停止"},
+  "demoBuilt": {"ru": "Сборка готова", "en": "Build finished", "de": "Build fertig", "es": "Compilación lista", "fr": "Build terminé", "pt-BR": "Build concluído", "zh-CN": "构建完成", "ja": "ビルド完了"},
+  "demoNoErrors": {"ru": "Ошибок нет", "en": "No errors", "de": "Keine Fehler", "es": "Sin errores", "fr": "Aucune erreur", "pt-BR": "Sem erros", "zh-CN": "没有错误", "ja": "エラーなし"}
+}
+var dates = {
+  "ru": { full: "dddd, d MMMM", day: "d MMMM", title: "MMMM yyyy" },
+  "en": { full: "dddd, MMMM d", day: "MMMM d", title: "MMMM yyyy" },
+  "de": { full: "dddd, d. MMMM", day: "d. MMMM", title: "MMMM yyyy" },
+  "es": { full: "dddd, d 'de' MMMM", day: "d 'de' MMMM", title: "MMMM yyyy" },
+  "fr": { full: "dddd d MMMM", day: "d MMMM", title: "MMMM yyyy" },
+  "pt-BR": { full: "dddd, d 'de' MMMM", day: "d 'de' MMMM", title: "MMMM yyyy" },
+  "zh-CN": { full: "M月d日 dddd", day: "M月d日", title: "yyyy年M月" },
+  "ja": { full: "M月d日 dddd", day: "M月d日", title: "yyyy年M月" }
+}
+function pick(all) {
+  var l = String(C.I18n.language || "en"), b = l.split("-")[0]
+  if (all[l]) return all[l]
+  if (all[b]) return all[b]
+  for (var k in all) if (k.split("-")[0] === b) return all[k]
+  return all.en
+}
+function t(id) { return words[id] ? pick(words[id]) : id }
+function f(id, a, b) { return t(id).split("%1").join(String(a)).split("%2").join(String(b)) }
+function date(when, kind) {
+  var here = Qt.locale(C.I18n.formatLocale), form = pick(dates)[kind]
+  if (kind !== "title") return here.toString(when, form)
+  // A month on its own: "Декабрь", while in a date it is "30 декабря".
+  var text = form.indexOf("MMMM") < 0 ? here.toString(when, form) : here.standaloneMonthName(when.getMonth()) + " " + when.getFullYear()
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+function decimal(text) { return String(text).replace(".", C.I18n.decimal || ".") }
+function weekday(n) { return Qt.locale(C.I18n.formatLocale).standaloneDayName(n, 1) }

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // Next meeting from iCalendar feeds. Any calendar that can publish an .ics
 // link works (Google "secret address in iCal format", iCloud public
@@ -31,7 +32,7 @@ Item {
     return c === "off" ? "" : String(c || "").toUpperCase()
   }
   readonly property string holidayLink: Model.holidayUrl(holidayCountry)
-  readonly property string holidayName: { var h = Model.holidayCalendar(holidayCountry); return h ? h.name : "" }
+  readonly property string holidayName: { var h = Model.holidayCalendar(holidayCountry); return h ? Model.holidayName(h.code) : "" }
 
   function setHolidays(code) {
     holidayChoice = String(code || "auto")
@@ -64,7 +65,7 @@ Item {
     return out
   }
 
-  readonly property string addedDir: Quickshell.env("HOME") + "/.config/omarchy/dynamic-island"
+  readonly property string addedDir: Quickshell.env("HOME") + "/.config/omarchy/omabrow"
   readonly property string addedPath: addedDir + "/calendars.json"
 
   function add(link) {
@@ -169,7 +170,7 @@ Item {
         var key = ev.title + "@" + ev.start
         if (calendar.announced !== key && calendar.island) {
           calendar.announced = key
-          calendar.island.toast({ title: ev.title || "Встреча", body: "Начинается", icon: "󰃭", color: "accent", duration: 8000 })
+          calendar.island.toast({ title: ev.title || W.t("meeting"), body: W.t("starting"), icon: "󰃭", color: "accent", duration: 8000 })
         }
       }
     }
@@ -249,20 +250,20 @@ Item {
     justAdded = ""
     if (st === "ok") {
       var count = Model.parseIcs(raw, Date.now() - 30 * 86400000, Date.now() + 60 * 86400000, true).length
-      lastResult = { ok: true, text: "Календарь добавлен, " + count + " " + Model.plural(count, "встреча", "встречи", "встреч") }
+      lastResult = { ok: true, text: W.f("calAddedN", count) }
       resultTimer.restart()
-      island.showHud({ key: "calendar", layout: "label", label: "Календарь добавлен", icon: "󰃭",
+      island.showHud({ key: "calendar", layout: "label", label: W.t("calAdded"), icon: "󰃭",
                        valueText: String(count), color: island.greenColor, duration: 2600 })
     } else {
       // Google's "public address" 404s unless the calendar is public; the
       // secret address is what people almost always want.
       var google = link.indexOf("calendar.google.com") !== -1 && link.indexOf("/public/") !== -1 && st === "HTTP 404"
       lastResult = { ok: false, text: google
-        ? "Google не отдал открытый адрес. Нужен «Закрытый адрес в формате iCal»."
-        : "Ссылка не открылась: " + Model.statusText(st) }
+        ? W.t("googleSecret")
+        : W.f("linkFailedWhy", Model.statusText(st)) }
       resultTimer.restart()
       island.showHud({ key: "calendar", layout: "label",
-                       label: google ? "Нужен закрытый адрес iCal" : "Ссылка не открылась",
+                       label: google ? W.t("needSecret") : W.t("linkFailed"),
                        icon: "󰃮", valueText: google ? "404" : Model.statusText(st), color: island.urgentColor, duration: 5000 })
     }
   }
@@ -279,7 +280,7 @@ Item {
   // Demo: a meeting in eight minutes.
   function demo() {
     var start = Date.now() + 8 * 60000
-    events = [{ title: "Созвон с Аней", start: start, end: start + 30 * 60000, allDay: false, url: "" }]
+    events = [{ title: W.t("demoCall"), start: start, end: start + 30 * 60000, allDay: false, url: "" }]
     // A little month to look at in the calendar view.
     function stamp(t) {
       var d = new Date(t)
@@ -291,12 +292,12 @@ Item {
     function at(days, h, m) { return d0.getTime() + days * 86400000 + (h * 60 + m) * 60000 }
     raw = [
       "BEGIN:VCALENDAR",
-      "BEGIN:VEVENT", "SUMMARY:Созвон с Аней", "DTSTART:" + stamp(start), "DTEND:" + stamp(start + 1800000),
+      "BEGIN:VEVENT", "SUMMARY:" + W.t("demoCall"), "DTSTART:" + stamp(start), "DTEND:" + stamp(start + 1800000),
       "LOCATION:https://meet.google.com/abc-defg-hij", "END:VEVENT",
-      "BEGIN:VEVENT", "SUMMARY:Планёрка", "DTSTART:" + stamp(at(-20, 10, 0)), "DTEND:" + stamp(at(-20, 10, 15)),
+      "BEGIN:VEVENT", "SUMMARY:" + W.t("demoStandup"), "DTSTART:" + stamp(at(-20, 10, 0)), "DTEND:" + stamp(at(-20, 10, 15)),
       "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", "END:VEVENT",
-      "BEGIN:VEVENT", "SUMMARY:Обед с Мишей", "DTSTART:" + stamp(at(1, 13, 0)), "DTEND:" + stamp(at(1, 14, 0)), "END:VEVENT",
-      "BEGIN:VEVENT", "SUMMARY:День пластинки", "DTSTART;VALUE=DATE:" + stamp(at(4, 0, 0)).substring(0, 8), "END:VEVENT",
+      "BEGIN:VEVENT", "SUMMARY:" + W.t("demoLunch"), "DTSTART:" + stamp(at(1, 13, 0)), "DTEND:" + stamp(at(1, 14, 0)), "END:VEVENT",
+      "BEGIN:VEVENT", "SUMMARY:" + W.t("demoRecordDay"), "DTSTART;VALUE=DATE:" + stamp(at(4, 0, 0)).substring(0, 8), "END:VEVENT",
       "END:VCALENDAR"
     ].join("\r\n") + "\r\n" + raw   // keep real feeds (holidays) alongside
     now = Date.now()

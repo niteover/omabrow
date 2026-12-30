@@ -15,7 +15,7 @@ Item {
   function save() { store.setText(JSON.stringify(files)) }
   FileView {
     id: store
-    path: Quickshell.env("HOME") + "/.local/state/omarchy/dynamic-island/shelf.json"
+    path: Quickshell.env("HOME") + "/.local/state/omarchy/omabrow/shelf.json"
     printErrors: false
     atomicWrites: true
     onLoaded: { try { shelf.files = Model.shelfAdd([], JSON.parse(text())) } catch (e) {} }

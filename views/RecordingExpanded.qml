@@ -1,5 +1,6 @@
 import QtQuick
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // Идёт запись экрана: время и «стоп». Если играет музыка, она на чёрной
 // плашке ниже.
@@ -27,7 +28,7 @@ Item {
       width: word.implicitWidth + island.s(28)
       radius: 8
       color: stop.containsMouse ? island.bone : island.ink
-      Label { id: word; island: view.island; anchors.centerIn: parent; text: "Стоп"; font.bold: true; size: 13
+      Label { id: word; island: view.island; anchors.centerIn: parent; text: W.t("stopRec"); font.bold: true; size: 13
         color: stop.containsMouse ? island.voidColor : island.body }
       MouseArea {
         id: stop

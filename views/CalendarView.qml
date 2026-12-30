@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // Month on the left and the selected day's agenda on the right.
 // The + button opens calendar settings.
@@ -54,13 +55,13 @@ Item {
   }
 
   function eventTime(event, highlighted) {
-    if (event.allDay) return "Весь день"
+    if (event.allDay) return W.t("allDay")
     var time = timeText(event.start) + " – " + timeText(event.end)
     if (!highlighted) return time
-    if (event.start <= cal.now) return "Идёт · " + time
+    if (event.start <= cal.now) return W.f("going", time)
     var date = Model.localDate(event.start)
-    return Model.dayKey(date.getTime()) === Model.dayKey(selected) ? "Ближайшая · " + time
-      : date.getDate() + " " + Model.monthsOf[date.getMonth()] + " · " + time
+    return Model.dayKey(date.getTime()) === Model.dayKey(selected) ? W.f("nextUp", time)
+      : W.date(date, "day") + " · " + time
   }
 
   // ------------------------------------------------------------ month grid
@@ -80,10 +81,13 @@ Item {
         anchors.left: parent.left
         anchors.leftMargin: island.s(4)
         anchors.verticalCenter: parent.verticalCenter
-        text: Model.monthNames[view.monthIndex] + " " + view.year
+        text: W.date(new Date(view.year, view.monthIndex, 1), "title")
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
         font.family: island.displayFamily
+        width: parent.width - island.s(74)
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: island.f(11)
         font.pixelSize: island.f(16)
         color: island.fg
       }
@@ -125,7 +129,7 @@ Item {
           required property int index
           width: island.s(32)
           horizontalAlignment: Text.AlignHCenter
-          text: Model.dayShort[(view.firstWeekday + index) % 7]
+          text: W.weekday((view.firstWeekday + index) % 7)
           textFormat: Text.PlainText
           renderType: Text.NativeRendering
           font.family: island.textFamily
@@ -227,7 +231,7 @@ Item {
         anchors.left: parent.left
         anchors.right: addButton.left
         anchors.verticalCenter: parent.verticalCenter
-        text: view.adding ? "Календари" : view.showingToday ? "Сегодня" : Model.dateText(new Date(view.selected))
+        text: view.adding ? W.t("calendars") : view.showingToday ? W.t("today") : Model.dateText(new Date(view.selected))
         elide: Text.ElideRight
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -282,7 +286,7 @@ Item {
 
           Text {
             width: parent.width
-            text: eventRow.modelData.title || "Занято"
+            text: eventRow.modelData.title || W.t("busy")
             elide: Text.ElideRight
             textFormat: Text.PlainText
             renderType: Text.NativeRendering
@@ -336,7 +340,7 @@ Item {
           anchors.left: parent.left
           anchors.leftMargin: island.s(12)
           anchors.verticalCenter: parent.verticalCenter
-          text: view.agenda.highlighted ? "Сегодня встреч нет" : view.hasCalendars ? "Встреч нет" : "Нет календарей"
+          text: view.agenda.highlighted ? W.t("noneToday") : view.hasCalendars ? W.t("noneDay") : W.t("noCalendars")
           textFormat: Text.PlainText
           renderType: Text.NativeRendering
           font.family: island.textFamily
@@ -374,7 +378,7 @@ Item {
       clip: true
       spacing: island.s(2)
       boundsBehavior: Flickable.StopAtBounds
-      model: [{ code: "off", name: "Без праздников" }].concat(Model.holidayCalendars)
+      model: [{ code: "off" }].concat(Model.holidayCalendars)
 
       delegate: Rectangle {
         id: country
@@ -390,7 +394,7 @@ Item {
           anchors.left: parent.left
           anchors.leftMargin: island.s(12)
           anchors.verticalCenter: parent.verticalCenter
-          text: country.modelData.name + (country.modelData.code === view.cal.detectedCountry ? "  (здесь)" : "")
+          text: (country.modelData.code === "off" ? W.t("noHolidays") : Model.holidayName(country.modelData.code)) + (country.modelData.code === view.cal.detectedCountry ? "  " + W.t("here") : "")
           textFormat: Text.PlainText
           renderType: Text.NativeRendering
           font.family: island.textFamily
@@ -434,7 +438,7 @@ Item {
         Text {
           id: pasteLabel
           anchors.centerIn: parent
-          text: "Вставить"
+          text: W.t("paste")
           textFormat: Text.PlainText
           renderType: Text.NativeRendering
           font.family: island.textFamily
@@ -494,7 +498,7 @@ Item {
           Text {
             anchors.fill: parent
             visible: input.text === ""
-            text: "Ссылка iCal"
+            text: W.t("icalLink")
             elide: Text.ElideRight
             textFormat: Text.PlainText
             renderType: Text.NativeRendering
@@ -526,7 +530,7 @@ Item {
           anchors.right: parent.right
           anchors.rightMargin: island.s(12)
           anchors.verticalCenter: parent.verticalCenter
-          text: "Праздники: " + (view.cal.holidayName || "выключены")
+          text: W.f("holidays", view.cal.holidayName || W.t("holidaysOff"))
           elide: Text.ElideRight
           textFormat: Text.PlainText
           renderType: Text.NativeRendering

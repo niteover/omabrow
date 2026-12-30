@@ -1,5 +1,6 @@
 import QtQuick
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // Проигрыватель. Музыка: квадратная обложка и ход песни. Ролик: кадр 16:9,
 // перемотка на 10 секунд. Эфир: без шкалы и времени. Оранжевая здесь только
@@ -69,7 +70,7 @@ Item {
     spacing: island.s(view.music ? 0 : 4)
     Label {
       island: view.island; width: parent.width
-      text: island.mediaTitle || "Тишина"
+      text: island.mediaTitle || W.t("silence")
       display: view.music
       size: view.music ? 18 : 15
       font.bold: !view.music
@@ -190,7 +191,7 @@ Item {
     width: view.width - view.pad * 2
     anchors.bottom: parent.bottom
     anchors.bottomMargin: island.s(12)
-    Label { island: view.island; height: island.s(20); text: "До этого играло"; size: 12; color: island.inkDim }
+    Label { island: view.island; height: island.s(20); text: W.t("earlier"); size: 12; color: island.inkDim }
     Repeater {
       model: island.radio.on ? island.radio.past : []
       Item {

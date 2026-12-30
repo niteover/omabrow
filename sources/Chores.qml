@@ -3,6 +3,7 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // Дела, о которых бровь узнаёт сама: файл качается в «Загрузки».
 // Показывает их Activities, здесь только источники. В покое ничего не опрашивается.
@@ -49,11 +50,11 @@ Item {
       if (w[0] === "F" && ids.indexOf(w[1]) === -1) done.push(w.slice(2).join(" "))
     })
     known = ids
-    if (fresh > 0) activities.update("download", { title: fresh > 1 ? "Качаются файлы: " + fresh : "Качается файл",
-      subtitle: "Уже " + Model.sizeText(total, false), icon: "\u{F01DA}", value: Model.sizeText(total, true), color: "mint" })
+    if (fresh > 0) activities.update("download", { title: fresh > 1 ? W.f("downloads", fresh) : W.t("download"),
+      subtitle: W.f("already", Model.sizeText(total, false)), icon: "\u{F01DA}", value: Model.sizeText(total, true), color: "mint" })
     else if (loading) activities.end("download", "")
     loading = fresh > 0
-    if (done.length > 0) island.toast({ title: "Скачано", body: done.join(", "), icon: "\u{F01DA}", color: "mint", duration: 4000 })
+    if (done.length > 0) island.toast({ title: W.t("downloaded"), body: done.join(", "), icon: "\u{F01DA}", color: "mint", duration: 4000 })
   }
 
 }

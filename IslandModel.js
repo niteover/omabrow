@@ -1,4 +1,5 @@
 .pragma library
+.import "words.js" as W
 
 // Pure helpers for the island. No QML types in here so the logic can be read
 // (and reasoned about) without the scene around it.
@@ -183,13 +184,15 @@ function letterAvatar(px, n) {
 }
 
 // Телеграм подписывает кнопки по-английски, если сам на английском.
-function actionLabel(a) {
-  return ({ "mark as read": "Прочитано", "reply": "Ответить", "open": "Открыть" })[String(a.text).trim().toLowerCase()] || a.text
+function actionId(a) {
+  var t = String(a.text).trim().toLowerCase()
+  return ({ "mark as read": "read", "reply": "reply", "open": "open" })[t] || ["read", "reply", "open"].filter(function(k) { return W.t(k).toLowerCase() === t })[0] || ""
 }
+function actionLabel(a) { return actionId(a) ? W.t(actionId(a)) : a.text }
 
 // Знак для привычного действия или 0, тогда кнопка со словом.
 function actionGlyph(a) {
-  return ({ "Прочитано": 0xF012D, "Ответить": 0xF045A, "Открыть": 0xF03CC })[actionLabel(a)] || 0
+  return ({ "read": 0xF012D, "reply": 0xF045A, "open": 0xF03CC })[actionId(a)] || 0
 }
 
 // Файл логотипа из словаря icons.json (имя -> svg) или "".
@@ -221,23 +224,14 @@ function clockTime(when) {
 
 function minuteDelay(now) { return 60000 - now % 60000 }
 
-var monthsOf = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
-var monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
-var dayNames = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"]
-var dayShort = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"]
 
-function dateText(date) { return dayNames[date.getDay()] + ", " + date.getDate() + " " + monthsOf[date.getMonth()] }
+function dateText(date) { return W.date(date, "full") }
 
-function plural(n, one, few, many) {
-  var a = Math.abs(n) % 100, b = a % 10
-  if (a > 10 && a < 20) return many
-  return b === 1 ? one : (b > 1 && b < 5 ? few : many)
-}
 
 // Ответ проверки ссылки на календарь по-русски.
 function statusText(st) {
-  var known = { "unreachable": "нет связи", "file not found": "файла нет", "too large": "слишком большой", "not a calendar": "это не календарь" }
-  return known[st] || String(st || "").replace(/^HTTP (\d+)$/, "ошибка $1")
+  var known = { "unreachable": W.t("offline"), "file not found": W.t("noFile"), "too large": W.t("tooBig"), "not a calendar": W.t("notCalendar") }
+  return known[st] || String(st || "").replace(/^HTTP (\d+)$/, W.t("httpError"))
 }
 
 // "25", "25m", "90s", "1h30m", "1:30" (m:s) or "1:30:00" (h:m:s) -> seconds.
@@ -462,31 +456,32 @@ function calendarAgenda(dayEvents, next, now) {
 
 // Google's public holiday calendars, by ISO country code (each one checked
 // to answer). Name is what the picker shows.
+function holidayName(code) { return W.t(code) }
 var holidayCalendars = [
-  { code: "IN", name: "Индия", id: "indian" },
-  { code: "US", name: "США", id: "usa" },
-  { code: "GB", name: "Великобритания", id: "uk" },
-  { code: "CA", name: "Канада", id: "canadian" },
-  { code: "AU", name: "Австралия", id: "australian" },
-  { code: "NZ", name: "Новая Зеландия", id: "new_zealand" },
-  { code: "IE", name: "Ирландия", id: "irish" },
-  { code: "DE", name: "Германия", id: "german" },
-  { code: "FR", name: "Франция", id: "french" },
-  { code: "ES", name: "Испания", id: "spain" },
-  { code: "IT", name: "Италия", id: "italian" },
-  { code: "NL", name: "Нидерланды", id: "dutch" },
-  { code: "JP", name: "Япония", id: "japanese" },
-  { code: "KR", name: "Южная Корея", id: "south_korea" },
-  { code: "SG", name: "Сингапур", id: "singapore" },
-  { code: "MY", name: "Малайзия", id: "malaysia" },
-  { code: "ID", name: "Индонезия", id: "indonesian" },
-  { code: "PH", name: "Филиппины", id: "philippines" },
-  { code: "AE", name: "ОАЭ", id: "ae" },
-  { code: "PK", name: "Пакистан", id: "pk" },
-  { code: "BD", name: "Бангладеш", id: "bd" },
-  { code: "LK", name: "Шри-Ланка", id: "lk" },
-  { code: "BR", name: "Бразилия", id: "brazilian" },
-  { code: "MX", name: "Мексика", id: "mexican" }
+  { code: "IN", id: "indian" },
+  { code: "US", id: "usa" },
+  { code: "GB", id: "uk" },
+  { code: "CA", id: "canadian" },
+  { code: "AU", id: "australian" },
+  { code: "NZ", id: "new_zealand" },
+  { code: "IE", id: "irish" },
+  { code: "DE", id: "german" },
+  { code: "FR", id: "french" },
+  { code: "ES", id: "spain" },
+  { code: "IT", id: "italian" },
+  { code: "NL", id: "dutch" },
+  { code: "JP", id: "japanese" },
+  { code: "KR", id: "south_korea" },
+  { code: "SG", id: "singapore" },
+  { code: "MY", id: "malaysia" },
+  { code: "ID", id: "indonesian" },
+  { code: "PH", id: "philippines" },
+  { code: "AE", id: "ae" },
+  { code: "PK", id: "pk" },
+  { code: "BD", id: "bd" },
+  { code: "LK", id: "lk" },
+  { code: "BR", id: "brazilian" },
+  { code: "MX", id: "mexican" }
 ]
 
 function holidayCalendar(code) {
@@ -504,19 +499,19 @@ function holidayUrl(code) {
 // «12 мин», «1 ч 5 мин», «сейчас»: сколько осталось до встречи.
 function untilText(start, now) {
   var s = Math.round((start - now) / 1000)
-  if (s <= 30) return "сейчас"
+  if (s <= 30) return W.t("now")
   var m = Math.ceil(s / 60)
-  if (m < 60) return m + " мин"
-  return Math.floor(m / 60) + " ч" + (m % 60 ? " " + (m % 60) + " мин" : "")
+  if (m < 60) return W.f("min", m)
+  return m % 60 ? W.f("hourMin", Math.floor(m / 60), m % 60) : W.f("hour", Math.floor(m / 60))
 }
 
 // «сейчас», «5 мин», «2 ч», «3 д»: как давно пришло уведомление.
 function ago(time, now) {
   var s = Math.max(0, Math.floor((Number(now) - Number(time)) / 1000))
-  if (s < 60) return "сейчас"
-  if (s < 3600) return Math.floor(s / 60) + " мин"
-  if (s < 86400) return Math.floor(s / 3600) + " ч"
-  return Math.floor(s / 86400) + " д"
+  if (s < 60) return W.t("now")
+  if (s < 3600) return W.f("min", Math.floor(s / 60))
+  if (s < 86400) return W.f("hour", Math.floor(s / 3600))
+  return W.f("day", Math.floor(s / 86400))
 }
 
 function pad2(n) {
@@ -652,7 +647,7 @@ function chatCounts(text) {
 // Время до сброса лимита: «2 ч 14 м», «3 д 5 ч».
 function spanText(ms) {
   var m = Math.ceil(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24)
-  return !(m > 0) ? "" : d > 0 ? d + " д " + h % 24 + " ч" : h > 0 ? h + " ч " + m % 60 + " м" : m + " м"
+  return !(m > 0) ? "" : d > 0 ? W.f("dayHour", d, h % 24) : h > 0 ? W.f("hourM", h, m % 60) : W.f("m", m)
 }
 
 // История песен: новая сверху, без повторов, не больше пяти. Песня это «Кто - Что»;
@@ -676,7 +671,7 @@ function songHistory(list, title, station) {
 
 // Любимое с радио: заметка Obsidian, строка на песню, новые сверху. Название служит
 // ссылкой на поиск в YouTube. Чужие строки заметки не трогаем.
-var likeHead = "---\ntags: [музыка, радио]\n---\n\n# Любимое с радио\n\nПопадает сюда по сердечку в брови.\n\n"
+function likeHead() { return W.t("likeHead") }
 function likeName(song) { return String(song).replace(/[\r\n]+/g, " ").replace(/\[/g, "(").replace(/\]/g, ")").trim() }
 function likedSongs(text) {
   var out = []
@@ -684,7 +679,7 @@ function likedSongs(text) {
   return out
 }
 function likeToggle(text, song, station, date) {
-  var name = likeName(song), old = String(text || ""), lines = old.trim() === "" ? likeHead.split("\n") : old.split("\n")
+  var name = likeName(song), old = String(text || ""), lines = old.trim() === "" ? likeHead().split("\n") : old.split("\n")
   if (likedSongs(old).indexOf(name) !== -1) return lines.filter(function(l) { return likedSongs(l)[0] !== name }).join("\n")
   var day = ("0" + date.getDate()).slice(-2) + "." + ("0" + (date.getMonth() + 1)).slice(-2) + "." + date.getFullYear()
   var query = encodeURIComponent(name).replace(/[()']/g, function(c) { return "%" + c.charCodeAt(0).toString(16) })
@@ -698,14 +693,14 @@ function likeToggle(text, song, station, date) {
 // Размер файла: коротко для брови («412М») или словами.
 function sizeText(bytes, brief) {
   var mb = Math.max(0, Number(bytes) || 0) / 1048576
-  if (mb >= 1000) return (mb / 1024).toFixed(1).replace(".", ",") + (brief ? "Г" : " ГБ")
-  return Math.round(mb) + (brief ? "М" : " МБ")
+  if (mb >= 1000) return W.f(brief ? "shortGb" : "gb", W.decimal((mb / 1024).toFixed(1)))
+  return W.f(brief ? "shortMb" : "mb", Math.round(mb))
 }
 
 // Сколько осталось, коротко: место рядом с камерой на три знака.
 function formatLeft(seconds) {
   var m = Math.max(1, Math.ceil(Number(seconds) / 60 || 0))
-  return m < 100 ? m + "м" : Math.round(m / 60) + "ч"
+  return m < 100 ? W.f("shortM", m) : W.f("shortH", Math.round(m / 60))
 }
 
 // Список из настроек или свойства QML: он бывает не массивом JS, и

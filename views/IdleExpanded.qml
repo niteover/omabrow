@@ -1,5 +1,6 @@
 import QtQuick
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // Щелчок по пустой брови: время, дата или встреча, батарея и
 // расход лимитов у Клода и Кодекса.
@@ -106,7 +107,7 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           opacity: tile.use.known && !tile.use.stale ? 1 : 0.4
           Repeater {
-            model: [{ name: "5 ч", part: tile.use.five, left: tile.use.fiveLeft }, { name: "нед", part: tile.use.week, left: tile.use.weekLeft }]
+            model: [{ name: W.t("h5"), part: tile.use.five, left: tile.use.fiveLeft }, { name: W.t("week"), part: tile.use.week, left: tile.use.weekLeft }]
             Item {
               id: term
               required property var modelData

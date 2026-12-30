@@ -1,4 +1,5 @@
 import QtQuick
+import "../words.js" as W
 
 // Куда идёт звук: колонки, наушники, HDMI. Щелчок переключает.
 Item {
@@ -17,7 +18,7 @@ Item {
     fontFamily: island.fontFamily
     onClicked: island.closeOutputs()
   }
-  Label { island: view.island; anchors.left: back.right; anchors.leftMargin: island.s(6); anchors.verticalCenter: back.verticalCenter; text: "Куда играть"; font.bold: true }
+  Label { island: view.island; anchors.left: back.right; anchors.leftMargin: island.s(6); anchors.verticalCenter: back.verticalCenter; text: W.t("playOn"); font.bold: true }
 
   Flickable {
     x: view.side

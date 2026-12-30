@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // Большое уведомление: косая врезка с глазами Мотоко, имя крупно, текст,
 // логотип справа, действия плашками. Щелчок открывает программу, правая
@@ -75,7 +76,7 @@ Item {
   }
   // Свои хорошие фото: список папки берём заранее, пока карточки не видно.
   readonly property string who: Model.personName(entry)
-  readonly property string peopleDir: Quickshell.env("HOME") + "/.config/omarchy/dynamic-island/people/"
+  readonly property string peopleDir: Quickshell.env("HOME") + "/.config/omarchy/omabrow/people/"
   property var people: ({})
   onVisibleChanged: if (!visible) folk.running = true
   Process {
@@ -126,7 +127,7 @@ Item {
       property real grain: Math.max(1, person.implicitWidth)
       fragmentShader: Qt.resolvedUrl("../fx/rastr.frag.qsb")
     }
-    // Своё хорошее фото: ~/.config/omarchy/dynamic-island/people/<имя>.png или .jpg
+    // Своё хорошее фото: ~/.config/omarchy/omabrow/people/<имя>.png или .jpg
     Image {
       id: own
       z: 1
@@ -265,7 +266,7 @@ Item {
           anchors.left: answer.left
           anchors.verticalCenter: parent.verticalCenter
           visible: answer.text === "" && answer.preeditText === ""
-          text: "Ответ…"
+          text: W.t("answer")
           size: 16
           color: island.inkDim
         }

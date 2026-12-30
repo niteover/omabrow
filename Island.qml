@@ -13,6 +13,7 @@ import qs.Commons as Commons
 import "views"
 import "sources"
 import "IslandModel.js" as Model
+import "words.js" as W
 
 // Dynamic Island for Omarchy.
 //
@@ -29,7 +30,7 @@ Item {
 
   property var shell: null
   property var manifest: null
-  readonly property string pluginId: manifest && manifest.id ? manifest.id : "omarchy-dynamic-island"
+  readonly property string pluginId: manifest && manifest.id ? manifest.id : "niteover.omabrow"
 
   // ------------------------------------------------------------------
   // Settings: this plugin's entry in ~/.config/omarchy/shell.json plugins[]
@@ -568,7 +569,7 @@ Item {
   // itself once that plugin has let go. Setting "notifications": false or
   // "osd": false, or disabling/removing this plugin, gives the job back.
   // ------------------------------------------------------------------
-  readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/omarchy/dynamic-island"
+  readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/omarchy/omabrow"
   readonly property bool wantsNotifications: setting("notifications", true) !== false
   readonly property bool wantsOsd: setting("osd", true) !== false
   readonly property bool omarchyNotificationsOff: disabledPlugins.indexOf("omarchy.notifications") !== -1
@@ -687,7 +688,7 @@ Item {
       return
     }
     var bind = "o.bind(\"" + keybind + "\", \"Toggle island reserved space\", " +
-               "\"omarchy-shell dynamic-island reserveSpace toggle\")"
+               "\"omarchy-shell omabrow reserveSpace toggle\")"
     var block = [
       "-- BEGIN " + pluginId,
       "-- Added by the " + pluginId + " plugin and removed with it. Change the key",
@@ -1040,7 +1041,7 @@ Item {
           root.addCalendar(link)
           root.calendarAdding = false
         } else {
-          root.showHud({ key: "calendar", layout: "label", label: "Ссылка не скопирована", icon: "󰃭",
+          root.showHud({ key: "calendar", layout: "label", label: W.t("linkNone"), icon: "󰃭",
                          valueText: "", color: root.amber, duration: 2200 })
         }
       }
@@ -1179,7 +1180,7 @@ Item {
     var here = Model.localDate(idleClock.date)
     items.push({ key: "time", text: Model.clockTime(idleClock.date) })
     if (idleFace === "clock") return items
-    items.push({ key: "date", text: Model.dayShort[here.getDay()] + " " + here.getDate() })
+    items.push({ key: "date", text: W.weekday(here.getDay()) + " " + here.getDate() })
     if (hasBattery)
       items.push({ key: "battery", text: Model.batteryIcon(batteryLevel, charging) + " " + Model.percentText(batteryLevel),
                    color: charging ? mint : (batteryLevel <= 0.2 ? urgentColor : "") })
@@ -1188,7 +1189,7 @@ Item {
       items.push({ key: "event", text: "󰃭 " + Model.untilText(next.start, idleClock.date.getTime()), color: accentColor })
     var festivals = calendar.todayAllDay
     if (festivals.length > 0) items.push({ key: "festival", text: festivals[0], color: amber })
-    if (notifications.doNotDisturb) items.push({ key: "dnd", text: "󰂛 тихо", color: amber })
+    if (notifications.doNotDisturb) items.push({ key: "dnd", text: "󰂛 " + W.t("quiet"), color: amber })
     return items
   }
 
@@ -1437,7 +1438,7 @@ Item {
     })
   }
 
-  readonly property string demoCoverPath: Quickshell.env("HOME") + "/.local/state/omarchy/dynamic-island/demo-cover.png"
+  readonly property string demoCoverPath: Quickshell.env("HOME") + "/.local/state/omarchy/omabrow/demo-cover.png"
   property bool demoCoverReady: false
   Process {
     running: true
@@ -1446,7 +1447,7 @@ Item {
   }
 
   // Кадр 16:9 для примеров видео и эфира, если его положили рядом.
-  readonly property string demoWidePath: Quickshell.env("HOME") + "/.local/state/omarchy/dynamic-island/demo-wide.png"
+  readonly property string demoWidePath: Quickshell.env("HOME") + "/.local/state/omarchy/omabrow/demo-wide.png"
   property bool demoWideReady: false
   Process {
     running: true
@@ -1463,7 +1464,7 @@ Item {
     var art = demoCoverReady ? demoCoverPath : "" // обои бывают видео, картинкой не откроются
     var media = { playing: true, title: "Plastic Love", artist: "Mariya Takeuchi", art: "file://" + art, length: 243 }
     if ((kind === "timer" || kind === "stopwatch") && !clocks.demo) {
-      if (clocks.timerActive || clocks.stopwatchActive) return "busy: идёт настоящий таймер"
+      if (clocks.timerActive || clocks.stopwatchActive) return "busy: a real timer is running"
       clocks.demo = true
     }
     if (kind === "off") {
@@ -1476,8 +1477,8 @@ Item {
     } else if (kind === "video" || kind === "video-expanded" || kind === "live" || kind === "live-expanded") {
       var live = kind.indexOf("live") === 0
       media.kind = live ? "live" : "video"
-      media.title = live ? "ВСЯ ИНФОРМАЦИЯ ОБО ВСЁМ 👉 t.me/lasqastreams" : "Как устроен проигрыватель виниловых пластинок и почему он до сих пор жив - YouTube"
-      media.artist = live ? "Lasqa" : "Техника и люди"
+      media.title = live ? "Late night vinyl" : W.t("demoVideo")
+      media.artist = live ? "Studio" : W.t("demoChannel")
       media.length = live ? 9223372036854 : 1423
       media.site = live ? { name: "Twitch", logo: "twitch" } : { name: "YouTube", logo: "youtube" }
       if (demoWideReady) media.art = "file://" + demoWidePath
@@ -1510,22 +1511,22 @@ Item {
       demo = { media: media }; mediaPosition = 0; showHud({ layout: "track", duration: 3200 })
     } else if (kind.indexOf("notification") === 0) {
       // notification | -actions | -series | -critical | -open
-      var chat = { app: "Telegram Desktop", desktopEntry: "org.telegram.desktop", summary: "Аня",
-                   body: "Ты вечером дома? Пластинку привезу, ту самую." }
-      if (kind === "notification-actions") chat.actions = [{ id: "reply", text: "Ответить" }, { id: "read", text: "Прочитано" }]
-      if (kind === "notification-critical") chat = { app: "notify-send", glyph: "󰀦", critical: true, summary: "Диск почти полон", body: "Осталось 2 ГБ. Система может перестать сохранять файлы." }
+      var chat = { app: "Telegram Desktop", desktopEntry: "org.telegram.desktop", summary: W.t("demoName"),
+                   body: W.t("demoMessage") }
+      if (kind === "notification-actions") chat.actions = [{ id: "reply", text: W.t("reply") }, { id: "read", text: W.t("read") }]
+      if (kind === "notification-critical") chat = { app: "notify-send", glyph: "󰀦", critical: true, summary: W.t("demoDisk"), body: W.t("demoDiskBody") }
       if (kind === "notification-series") {
-        notifications.inject({ app: chat.app, desktopEntry: chat.desktopEntry, summary: "Аня", body: "Привет!" })
-        notifications.inject({ app: chat.app, desktopEntry: chat.desktopEntry, summary: "Аня", body: "Ты вечером дома?" })
-        chat.body = "Пластинку привезу, ту самую."
+        notifications.inject({ app: chat.app, desktopEntry: chat.desktopEntry, summary: W.t("demoName"), body: W.t("demoHello") })
+        notifications.inject({ app: chat.app, desktopEntry: chat.desktopEntry, summary: W.t("demoName"), body: W.t("demoMessage1") })
+        chat.body = W.t("demoMessage2")
       }
       notifications.inject(chat)
       if (kind === "notification-open" || kind === "notification-actions") openNotice()
     } else if (kind === "inbox") {
       var samples = [
-        { app: "Telegram Desktop", desktopEntry: "org.telegram.desktop", summary: "Аня", body: "Пластинку привезу, ту самую." },
-        { app: "Claude", summary: "Готово", body: "Остров переделан, проверь вид" },
-        { app: "omarchy-update", glyph: "󰚰", summary: "Есть обновление", body: "Можно поставить вечером" }
+        { app: "Telegram Desktop", desktopEntry: "org.telegram.desktop", summary: W.t("demoName"), body: W.t("demoMessage2") },
+        { app: "Claude", summary: W.t("demoDone"), body: W.t("demoDoneBody") },
+        { app: "omarchy-update", glyph: "󰚰", summary: W.t("demoUpdate"), body: W.t("demoUpdateBody") }
       ]
       for (var i = 0; i < samples.length; i++) {
         notifications.inject(samples[i])
@@ -1533,11 +1534,11 @@ Item {
       }
       openInbox()
     } else if (kind === "timer") {
-      clocks.startTimer(272, "Чай")
+      clocks.startTimer(272, W.t("demoTea"))
     } else if (kind === "stopwatch") {
       clocks.resetStopwatch(); clocks.toggleStopwatch()
     } else if (kind === "activity") {
-      activitySource.update("demo", { title: "Сборка острова", subtitle: "14 видов из 22", icon: "󰏗", progress: 0.64, color: "green", ttl: 60 })
+      activitySource.update("demo", { title: W.t("demoBuild"), subtitle: W.t("demoBuildBody"), icon: "󰏗", progress: 0.64, color: "green", ttl: 60 })
     } else if (kind === "calendar") {
       calendarSource.demo()
     } else if (kind === "calendar-view") {
@@ -1549,7 +1550,7 @@ Item {
     } else if (kind === "outputs") {
       demo = { media: media }; mediaPosition = 71; openOutputs()
     } else if (kind === "toast") {
-      toast({ title: "Сборка готова", body: "Ошибок нет", icon: "󰄬", color: "green" })
+      toast({ title: W.t("demoBuilt"), body: W.t("demoNoErrors"), icon: "󰄬", color: "green" })
     } else {
       return "unknown demo: " + kind
     }
@@ -1562,13 +1563,13 @@ Item {
     saveSettings({ reserveSpace: next })
     showHud({
       key: "reserveSpace", layout: "label",
-      label: next ? "Место под остров занято" : "Окна до самого верха",
+      label: next ? W.t("spaceOn") : W.t("spaceOff"),
       icon: next ? "󰊔" : "󰊓", valueText: "", color: accentColor, duration: 1600
     })
   }
 
   IpcHandler {
-    target: "dynamic-island"
+    target: "omabrow"
 
     function expand(): string { root.expand(); return "ok" }
     // on | off | toggle: keep a strip free for the island, or let windows
@@ -1721,7 +1722,7 @@ Item {
     implicitHeight: root.s(360) + root.topMargin
     color: "transparent"
 
-    WlrLayershell.namespace: "dynamic-island"
+    WlrLayershell.namespace: "omabrow"
     WlrLayershell.layer: root.setting("layer", "top") === "overlay" || (root.fullscreen && root.important) ? WlrLayer.Overlay : WlrLayer.Top
     // Keyboard only while the calendar's link field is up (typing and
     // Ctrl+V go straight in; Esc hands it back). Otherwise the island never

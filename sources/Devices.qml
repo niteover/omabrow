@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // Bluetooth devices connecting and disconnecting: headphones, speakers,
 // keyboards, mice, controllers, phones — anything BlueZ knows about. The
@@ -24,7 +25,7 @@ Item {
 
   function announce(device) {
     if (!ready || !island || island.setting("bluetooth", true) === false) return
-    var name = String(device.name || device.deviceName || "Bluetooth-устройство")
+    var name = String(device.name || device.deviceName || W.t("btDevice"))
     if (device.connected) {
       // Battery often arrives a moment after the connection; wait for it.
       pending = device
@@ -35,7 +36,7 @@ Item {
         layout: "label",
         label: name,
         icon: "󰂲",
-        valueText: "отключено",
+        valueText: W.t("disconnected"),
         color: island.faint,
         duration: 2200
       })
@@ -55,9 +56,9 @@ Item {
       island.showHud({
         key: "device",
         layout: "label",
-        label: String(device.name || device.deviceName || "Bluetooth-устройство"),
+        label: String(device.name || device.deviceName || W.t("btDevice")),
         icon: Model.deviceGlyph(device.icon),
-        valueText: battery >= 0 ? Math.round(battery * 100) + "%" : "подключено",
+        valueText: battery >= 0 ? Math.round(battery * 100) + "%" : W.t("connected"),
         color: battery >= 0 && battery <= 0.2 ? island.urgentColor : island.mint,
         duration: 3000
       })

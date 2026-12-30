@@ -2,11 +2,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // Радио целиком: что за станция, играет ли, подключается или упала. Всё берём из
 // файла состояния Radio Atlas: при обрыве плеер системе о себе ничего не говорит,
 // и бровь теряла радио вместе с кнопками. Оборвалось само, само и переподключаем.
-// Сердечко записывает песню в ~/Documents/Любимое с радио.md.
+// Сердечко записывает песню в ~/Documents/Radio favorites.md.
 Item {
   id: radio
   property bool on: false        // в брови сейчас радио
@@ -21,7 +22,7 @@ Item {
   readonly property string station: String((snap.station || {}).name || "")
   readonly property string track: active && error === "" && snap.loaded === true ? Model.radioTitle(snap.title, station) : ""
   readonly property var parts: Model.songParts(track)
-  readonly property string note: error !== "" ? (again.running ? "Связь пропала, подключаюсь снова" : "Станция не отвечает") : connecting ? "Подключаюсь…" : ""
+  readonly property string note: error !== "" ? (again.running ? W.t("radioLost") : W.t("radioDead")) : connecting ? W.t("radioWait") : ""
   property string art: ""        // логотип станции, при обрыве остаётся
 
   FileView {
@@ -108,7 +109,7 @@ Item {
   }
   FileView {
     id: file
-    path: Quickshell.env("HOME") + "/Documents/Любимое с радио.md"
+    path: Quickshell.env("HOME") + "/Documents/Radio favorites.md"
     watchChanges: true
     printErrors: false
     atomicWrites: true

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy-dynamic-island",
-  "name": "Бровь",
-  "version": "1.1.0",
+  "id": "niteover.omabrow",
+  "name": "Omabrow",
+  "version": "1.2.0",
   "author": "niteover, Arjun010011",
   "license": "MIT",
-  "description": "Живая бровь под вырезом MacBook: уведомления, музыка, таймер, запись, календарь, лимиты ИИ",
+  "description": "A living MacBook notch: notifications, music, timers, recording, calendar, AI limits",
   "kinds": [
     "panel"
   ],

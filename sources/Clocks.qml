@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../IslandModel.js" as Model
+import "../words.js" as W
 
 // Timer and stopwatch live activities. Both are stored as wall-clock
 // timestamps in a small state file, so they keep running across shell
@@ -10,7 +11,7 @@ Item {
   id: clocks
 
   property var island: null
-  readonly property string statePath: Quickshell.env("HOME") + "/.local/state/omarchy/dynamic-island/clocks.json"
+  readonly property string statePath: Quickshell.env("HOME") + "/.local/state/omarchy/omabrow/clocks.json"
 
   property double now: Date.now()
 
@@ -93,8 +94,8 @@ Item {
     cancelTimer()
     if (!island) return
     island.toast({
-      title: label || "Таймер",
-      body: "Время вышло",
+      title: label || W.t("timer"),
+      body: W.t("timeUp"),
       icon: "󰀠",
       color: "amber",
       priority: true,
