@@ -668,7 +668,7 @@ Item {
   // a new file beside it and renamed over it, and a bindings.lua that is a
   // symlink or not a regular file is left alone.
   readonly property string bindingsGuard: "[ -f \"$1\" ] && [ ! -L \"$1\" ] || exit 0; " +
-    "if grep -qxF -e \"-- BEGIN $2\" \"$1\" && ! grep -qxF -e \"-- END $2\" \"$1\"; then exit 0; fi; "
+    "awk -v id=\"$2\" '$0 == \"-- BEGIN \" id {open=1} $0 == \"-- END \" id {open=0} END {exit open}' \"$1\" || exit 0; "
   // Replace the file with stdin, atomically.
   readonly property string bindingsReplace:
     "t=$(mktemp \"$1.island.XXXXXX\") || exit 1; cat > \"$t\" && chmod --reference=\"$1\" \"$t\" " +

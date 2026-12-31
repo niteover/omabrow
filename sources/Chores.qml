@@ -34,20 +34,23 @@ Item {
       if (running) { kick.restart(); return }
       command = ["sh", "-c", 'cd "$1" || exit 0; shift\n'
         + 'for f in *.crdownload *.part *.aria2; do [ -f "$f" ] || continue; case "$f" in *.aria2) f=${f%.aria2};; esac; stat -c "T %i %s %Y" -- "$f"; done 2>/dev/null\n'
-        + 'for i in "$@"; do find . -maxdepth 1 -type f -inum "$i" ! -name "*.crdownload" ! -name "*.part" -printf "F %i %f\\n"; done', "sh", chores.folder].concat(chores.known)
+        + 'for i in "$@"; do find . -maxdepth 1 -type f -inum "$i" ! -name "*.crdownload" ! -name "*.part" ! -name "*.aria2" -printf "F %i %f\\n"; done', "sh", chores.folder].concat(chores.known)
       running = true
     }
     stdout: StdioCollector { onStreamFinished: chores.measured(text) }
   }
   function measured(text) {
-    var ids = [], fresh = 0, total = 0, done = []
+    var ids = [], fresh = 0, total = 0, done = [], finished = []
     text.split("\n").forEach(function(l) {
       var w = l.split(" ")
       if (w[0] === "T" && ids.indexOf(w[1]) === -1) {
         ids.push(w[1])
         if (Date.now() / 1000 - Number(w[3]) < 120) { fresh++; total += Number(w[2]) }
       }
-      if (w[0] === "F" && ids.indexOf(w[1]) === -1) done.push(w.slice(2).join(" "))
+      if (w[0] === "F") finished.push(w)
+    })
+    finished.forEach(function(w) {
+      if (ids.indexOf(w[1]) === -1) done.push(w.slice(2).join(" "))
     })
     known = ids
     if (fresh > 0) activities.update("download", { title: fresh > 1 ? W.f("downloads", fresh) : W.t("download"),

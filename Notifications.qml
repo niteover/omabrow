@@ -385,7 +385,11 @@ Item {
     }
     // No inbox yet: nothing to restore, and the first save must not be
     // read back in as if it were old rows.
-    onLoadFailed: service.inboxRestored = true
+    onLoadFailed: function(error) {
+      if (service.inboxRestored || error !== FileViewError.FileNotFound) return
+      service.inboxRestored = true
+      if (service.inbox.length > 0) service.saveInbox()
+    }
   }
 
   // ----------------------------------------------------------------- DND

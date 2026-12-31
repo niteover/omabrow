@@ -121,6 +121,8 @@ Item {
   // The fetched feeds, kept so the month view can read any month on demand.
   property string raw: ""
   property var rawSources: []
+  property var feeds: []
+  property double nextWindow: 0
   property int version: 0
 
   // Every event (all-day ones too) in one month, grouped by day, for the
@@ -219,12 +221,20 @@ Item {
     })
     status = map
     now = Date.now()
-    var transient = fetchedSources.every(function(link) {
-      return map[link] === "unreachable" || /^HTTP 5[0-9][0-9]$/.test(map[link])
-    })
-    if (!transient || !Model.sameCalendarSources(rawSources, fetchedSources)) {
-      raw = String(body || "")
+    var parts = String(body || "").split(/^X-PULT-SOURCE:(\d+)\n/m)
+    var nextFeeds = []
+    for (var j = 1; j < parts.length; j += 2) nextFeeds[+parts[j]] = parts[j + 1]
+    for (var k = 0; k < fetchedSources.length; k++) {
+      var link = fetchedSources[k]
+      if (map[link] === "unreachable" || /^HTTP 5[0-9][0-9]$/.test(map[link]))
+        nextFeeds[k] = feeds[rawSources.indexOf(link)] || ""
+    }
+    feeds = nextFeeds
+    var combined = feeds.join("\n")
+    if (combined !== raw || !Model.sameCalendarSources(rawSources, fetchedSources) || now >= nextWindow) {
+      raw = combined
       rawSources = fetchedSources.slice()
+      nextWindow = now + 3600000
       var from = now - 3600000
       events = Model.parseIcs(raw, from, from + 8 * 86400000)
       version++
@@ -237,12 +247,13 @@ Item {
       if (raw || events.length > 0) { events = []; raw = ""; version++ }
       status = ({})
       rawSources = []
+      feeds = []
       return
     }
     if (!island) return
     if (fetch.running) { refetch = true; return }
     fetchedSources = sources.slice()
-    fetch.command = ["bash", island.pluginFile("sources/fetch-calendars.sh")]
+    fetch.command = ["bash", island.pluginFile("sources/fetch-calendars.sh"), "--indexed"]
     fetch.stdinEnabled = true
     fetch.running = true
   }
@@ -257,7 +268,7 @@ Item {
     if (!st) return
     justAdded = ""
     if (st === "ok") {
-      var count = Model.parseIcs(raw, Date.now() - 30 * 86400000, Date.now() + 60 * 86400000, true).length
+      var count = Model.parseIcs(feeds[rawSources.indexOf(link)], Date.now() - 30 * 86400000, Date.now() + 60 * 86400000, true).length
       lastResult = { ok: true, text: W.f("calAddedN", count) }
       resultTimer.restart()
       island.showHud({ key: "calendar", layout: "label", label: W.t("calAdded"), icon: "󰃭",

@@ -49,6 +49,7 @@ Item {
   Process { id: change; onExited: function(code) { if (code !== 0) root.picked = ""; else forget.restart() } }
   Timer { id: forget; interval: 20000; onTriggered: root.picked = "" }
 
+  Timer { interval: 60000; repeat: true; running: true; onTriggered: root.refresh() }
   function refresh() { now = new Date() }
   function parse(text) { try { return JSON.parse(text) || {} } catch (e) { return {} } }
   FileView { path: root.dir + "claude.json"; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoaded: { root.claude = root.parse(text()); root.refresh() } }

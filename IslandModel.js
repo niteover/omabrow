@@ -303,7 +303,13 @@ function icsUnescape(v) {
 var weekdayCodes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"]
 
 function occurrence(ev, start, duration) {
-  return { title: ev.title, start: start, end: start + duration, allDay: ev.allDay, url: ev.url, location: ev.location }
+  var end = start + duration
+  if (ev.allDay) {
+    var day = new Date(start)
+    day.setDate(day.getDate() + Math.round(duration / 86400000))
+    end = day.getTime()
+  }
+  return { title: ev.title, start: start, end: end, allDay: ev.allDay, url: ev.url, location: ev.location }
 }
 
 // The link worth opening for an event: its URL, else the first meeting link
@@ -347,7 +353,8 @@ function expandEvent(ev, from, to) {
       if (ot > until || ot > to) break
       made += 1
       if (ev.exdates.indexOf(ot) !== -1) continue
-      if (ot + duration > from) out.push(occurrence(ev, ot, duration))
+      var item = occurrence(ev, ot, duration)
+      if (item.end > from) out.push(item)
     }
     return out
   }
@@ -372,7 +379,8 @@ function expandEvent(ev, from, to) {
     if (!ok) continue
     n += 1
     if (ev.exdates.indexOf(t) !== -1) continue
-    if (t + duration > from) out.push(occurrence(ev, t, duration))
+    var item = occurrence(ev, t, duration)
+    if (item.end > from) out.push(item)
   }
   return out
 }
@@ -388,7 +396,7 @@ function parseIcs(text, from, to, includeAllDay) {
     if (line === "BEGIN:VEVENT") { ev = { title: "", start: 0, end: 0, allDay: false, rrule: "", exdates: [], cancelled: false, url: "", location: "", description: "" }; continue }
     if (line === "END:VEVENT") {
       if (ev && ev.start && !ev.cancelled) {
-        if (!ev.end) ev.end = ev.start + (ev.allDay ? 86400000 : 3600000)
+        if (!ev.end) ev.end = occurrence(ev, ev.start, ev.allDay ? 86400000 : 3600000).end
         if (!isWebLink(ev.url)) ev.url = firstLink(ev.location) || firstLink(ev.description)
         events = events.concat(expandEvent(ev, from, to))
       }

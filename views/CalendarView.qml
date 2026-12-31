@@ -12,7 +12,13 @@ Item {
   readonly property var cal: island.calendar
   readonly property int pad: island.s(18)
 
-  property date today: Model.localDate(Date.now())
+  readonly property date today: Model.localDate(island.minuteDate)
+  readonly property string todayKey: Model.dayKey(today.getTime())
+  property string previousDay: todayKey
+  onTodayKeyChanged: {
+    if (visible && Model.dayKey(selected) === previousDay) selectToday()
+    previousDay = todayKey
+  }
   property int year: today.getFullYear()
   property int monthIndex: today.getMonth()
   property double selected: new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
@@ -20,7 +26,7 @@ Item {
 
   readonly property var days: visible ? cal.month(year, monthIndex) : ({})
   readonly property var dayEvents: days[Model.dayKey(selected)] || []
-  readonly property bool showingToday: Model.dayKey(selected) === Model.dayKey(today.getTime())
+  readonly property bool showingToday: Model.dayKey(selected) === todayKey
   readonly property var agenda: showingToday ? Model.calendarAgenda(dayEvents, cal.next, cal.now)
     : ({ highlighted: null, rows: dayEvents })
   readonly property bool hasCalendars: cal.sources.length > 0
@@ -29,13 +35,15 @@ Item {
   readonly property int firstWeekday: 1
   readonly property int leadingBlanks: (new Date(year, monthIndex, 1).getDay() - firstWeekday + 7) % 7
 
-  // Back to today whenever it is opened.
-  onVisibleChanged: {
-    if (!visible) return
-    today = Model.localDate(Date.now())
+  function selectToday() {
     year = today.getFullYear()
     monthIndex = today.getMonth()
     selected = new Date(year, monthIndex, today.getDate()).getTime()
+  }
+  // Back to today whenever it is opened.
+  onVisibleChanged: {
+    if (!visible) return
+    selectToday()
     if (adding) Qt.callLater(function() { input.forceActiveFocus() })
   }
   onAddingChanged: {
@@ -152,7 +160,7 @@ Item {
           readonly property date date: new Date(view.year, view.monthIndex, 1 - view.leadingBlanks + index)
           readonly property double time: date.getTime()
           readonly property bool inMonth: date.getMonth() === view.monthIndex
-          readonly property bool isToday: Model.dayKey(time) === Model.dayKey(view.today.getTime())
+          readonly property bool isToday: Model.dayKey(time) === view.todayKey
           readonly property bool isSelected: time === view.selected
           readonly property bool busy: !!view.days[Model.dayKey(time)]
 

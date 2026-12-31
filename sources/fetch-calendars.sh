@@ -48,7 +48,12 @@ while IFS= read -r url || [[ -n $url ]]; do
     if (( size > max || size + 1 > remaining )); then status='too large'
     elif ! grep -Eqx $'BEGIN:VCALENDAR\r?' "$body"; then status='not a calendar'
     else
-      cat "$body"
+      if [[ ${1:-} == --indexed ]]; then
+        printf 'X-PULT-SOURCE:%s\n' "$i"
+        sed '/^X-PULT-SOURCE:/d' "$body"
+      else
+        cat "$body"
+      fi
       printf '\n'
       remaining=$((remaining - size - 1))
     fi
